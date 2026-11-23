@@ -1,0 +1,25 @@
+{
+  "$comment": "Poster-session call. Content mirrors wss-sharif.com/poster-session; prizes and rules are the 10th edition's until the 11th is announced, dates are TBA. Durations are seconds (multiples of 0.625, one beat at 96 BPM); run `npm run music:poster` after changing them.",
+  "video": { "fps": 30, "bpm": 96 },
+  "scenes": [
+    { "type": "intro", "duration": 5, "kicker": "11th WSS · Call for posters", "title": ["Poster Session", "Competition"], "subtitle": "Present your research. Compete for awards." },
+    { "type": "footage", "duration": 5, "clip": "clips/poster-session.mp4", "caption": "Face to face with experts, judges and peers", "tag": "10th WSS · Poster session" },
+    { "type": "audience", "duration": 5.625, "kicker": "Who can take part", "title": "Open to every researcher", "levels": ["Undergraduate", "Graduate", "Postgraduate"], "fields": ["Computer science", "Data science", "Engineering"] },
+    { "type": "prizes", "duration": 7.5, "kicker": "Awards", "unit": "million Tomans", "items": [
+      { "rank": "1st", "label": "First place", "amount": 15, "tone": "gold" },
+      { "rank": "2nd", "label": "Second place", "amount": 10, "tone": "silver" },
+      { "rank": "3rd", "label": "Third place", "amount": 5, "tone": "bronze" },
+      { "rank": "★", "label": "People's choice", "amount": 10, "tone": "choice" }
+    ], "note": "Certificates for every presenter" },
+    { "type": "judging", "duration": 6.875, "kicker": "How judging works", "steps": [
+      { "title": "Online review", "text": "Field specialists screen every PDF for quality and relevance." },
+      { "title": "On-site judging", "text": "Selected posters are judged in person during the session." }
+    ], "criteria": ["Presentation", "Poster design", "Publication"] },
+    { "type": "dates", "duration": 6.25, "kicker": "Key dates", "milestones": [
+      { "label": "Poster submission", "date": "TBA" },
+      { "label": "Review results", "date": "TBA" },
+      { "label": "Poster session", "date": "TBA" }
+    ], "specs": ["A1 · 594 × 841 mm", "PDF upload", "Persian or English"] },
+    { "type": "cta", "duration": 6.25, "kicker": "Upload your poster when you sign up", "title": ["Submit your", "poster"], "url": "wss-sharif.com/poster-session" }
+  ]
+}
