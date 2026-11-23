@@ -1,0 +1,143 @@
+/** Fetch public WSS content into memory. Remote media URLs pass through unchanged. */
+export async function loadWssContent(sources, { signal } = {}) {
+  const api = (process.env.WSS_API ?? sources.apiBase).replace(/\/$/, '');
+  const events = new Map();
+  async function getEvent(eventId) {
+    const response = await fetch(`${api}/event/`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000), cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(`GET event: HTTP ${response.status}`);
+    const items = await response.json();
+    const event = Array.isArray(items) ? items.find((item) => item.id === eventId) : null;
+    if (!event || !Number.isSafeInteger(event.order) || event.order <= 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(event.starting_date) || !/^\d{4}-\d{2}-\d{2}$/.test(event.ending_date)) throw new Error('Invalid or missing event in API response');
+    return { id: event.id, order: event.order, startDate: event.starting_date, endDate: event.ending_date };
+  }
+  async function getSessions(kind, eventId) {
+    if (!Number.isSafeInteger(eventId) || eventId <= 0) throw new Error('Invalid API event ID');
+    const path = `${api}/${kind}/${eventId}/`;
+    const response = await fetch(path, {
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000),
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error(`GET ${kind}/${eventId}: HTTP ${response.status}`);
+    const items = await response.json();
+    if (!Array.isArray(items)) throw new Error(`Invalid ${kind} response: expected an array`);
+    for (const item of items) {
+      const sub = item?.sub_event;
+      if (!sub || typeof sub.name !== 'string' || !sub.name.trim() ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(sub.date) ||
+          !/^\d{2}:\d{2}:\d{2}$/.test(sub.starting_time) ||
+          !/^\d{2}:\d{2}:\d{2}$/.test(sub.ending_time) ||
+          !['P', 'V'].includes(sub.venue) || typeof sub.description !== 'string') {
+        throw new Error(`Invalid session in ${kind} response`);
+      }
+      const people = kind === 'round-table' ? item.speakers : [item.speaker];
+      if (!Array.isArray(people)) throw new Error('Invalid panel speakers');
+      for (const person of people) validateSpeaker(person);
+    }
+    return items.sort((a, b) =>
+      `${a.sub_event.date} ${a.sub_event.starting_time}`.localeCompare(`${b.sub_event.date} ${b.sub_event.starting_time}`));
+  }
+  function seminars(eventId) {
+    if (!events.has(eventId)) events.set(eventId, getSessions('seminar', eventId));
+    return events.get(eventId);
+  }
+  const [archive, panels, featured, event] = await Promise.all([
+    seminars(sources.speakers.eventId),
+    getSessions('round-table', sources.speakers.eventId),
+    seminars(sources.speaker.eventId),
+    getEvent(sources.speakers.eventId),
+  ]);
+  if (!archive.length) throw new Error('The selected edition has no seminar speakers');
+  const item = featured.find((s) => s.speaker.name.trim().toLowerCase() === sources.speaker.name.trim().toLowerCase());
+  if (!item) throw new Error(`No seminar by "${sources.speaker.name}" in event ${sources.speaker.eventId}`);
+  const person = toSpeaker(item.speaker);
+  const sub = item.sub_event;
+  const content = {
+    speakersData: {
+      event,
+      speakers: archive.map((s) => ({ ...toSpeaker(s.speaker), talk: s.sub_event.name.trim() })),
+      roundTables: panels.map((p) => ({ title: p.sub_event.name.trim(), speakers: p.speakers.map(toSpeaker) })),
+    },
+    speakerData: {
+      speaker: {
+        ...person,
+        intro: (person.bio.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).slice(0, 2).map((s) => s.trim()).join(' '),
+        highlights: [],
+      },
+      talk: {
+        title: sub.name.trim(),
+        date: sub.date,
+        start: sub.starting_time.slice(0, 5),
+        end: sub.ending_time.slice(0, 5),
+        mode: sub.venue === 'P' ? 'In-person' : 'Online',
+        abstract: sub.description.replace(/\s+/g, ' ').trim(),
+      },
+    },
+  };
+  applyCareerOverrides(content, sources);
+  return content;
+}
+
+/**
+ * Editorial corrections to career logos (`sources.careers`, by person, in display order). Each organization takes the
+ * API logo of any organization with the same name, else a local logo path from `sources.logos`, else none.
+ */
+function applyCareerOverrides(content, { careers = {}, logos = {} }) {
+  const entries = Object.entries(careers);
+  if (!entries.length) return;
+  const key = (name) => name.trim().toLowerCase();
+  const { speakers, roundTables } = content.speakersData;
+  const people = [...speakers, ...roundTables.flatMap((table) => table.speakers), content.speakerData.speaker];
+  const apiLogos = new Map();
+  for (const p of people) {
+    for (const org of [{ name: p.institution, logo: p.orgLogo }, ...p.career]) {
+      if (org.name && org.logo && !apiLogos.has(key(org.name))) apiLogos.set(key(org.name), org.logo);
+    }
+  }
+  const localLogos = new Map(Object.entries(logos).map(([name, path]) => [key(name), path]));
+  for (const [name, orgs] of entries) {
+    if (!Array.isArray(orgs) || orgs.some((org) => typeof org !== 'string' || !org.trim())) throw new Error(`Invalid career override for ${name}`);
+    const matches = people.filter((p) => key(p.name) === key(name));
+    if (!matches.length) throw new Error(`Career override for someone not in the API: ${name}`);
+    const career = orgs.map((org) => ({ name: org.trim(), logo: apiLogos.get(key(org)) ?? localLogos.get(key(org)) ?? null }));
+    for (const p of matches) p.career = career;
+  }
+}
+
+function mediaUrl(value) {
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string') throw new Error('Invalid media URL');
+  const url = new URL(value);
+  if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Invalid media URL protocol');
+  return value;
+}
+
+function validateSpeaker(person) {
+  if (!person || !Number.isSafeInteger(person.id) || person.id <= 0 ||
+      typeof person.name !== 'string' || !person.name.trim() ||
+      typeof person.designation !== 'string' || typeof person.description !== 'string' ||
+      (person.career != null && !Array.isArray(person.career))) throw new Error('Invalid speaker in API response');
+  mediaUrl(person.image);
+  for (const org of [person.current_organization, ...(person.career ?? [])].filter(Boolean)) {
+    if (typeof org.name !== 'string' || !org.name.trim()) throw new Error('Invalid organization in API response');
+    mediaUrl(org.logo);
+  }
+}
+
+function toSpeaker(raw) {
+  const primary = raw.designation.split('|')[0].trim();
+  const match = / @ |@| at /.exec(primary);
+  const organization = (match ? primary.slice(match.index + match[0].length).trim() : '') || raw.current_organization?.name || '';
+  return {
+    id: raw.id,
+    name: raw.name.trim(),
+    role: match ? primary.slice(0, match.index).trim() : primary,
+    organization,
+    institution: raw.current_organization?.name ?? organization,
+    orgLogo: mediaUrl(raw.current_organization?.logo),
+    photo: mediaUrl(raw.image),
+    career: (raw.career ?? []).filter(Boolean).map((org) => ({ name: org.name, logo: mediaUrl(org.logo) })),
+    bio: raw.description.replace(/\s+/g, ' ').trim(),
+  };
+}

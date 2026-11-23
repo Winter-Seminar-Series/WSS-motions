@@ -1,0 +1,29 @@
+{
+  "name": "wss-motion",
+  "private": true,
+  "description": "Motion templates for the Winter Seminar Series (WSS), Sharif University of Technology",
+  "scripts": {
+    "studio": "node scripts/studio.mjs",
+    "typecheck": "tsc",
+    "test": "node --test scripts/*.test.mjs",
+    "music": "python3 music/compose.py all",
+    "music:speakers": "python3 music/compose.py speakers",
+    "music:speaker": "python3 music/compose.py speaker",
+    "music:poster": "python3 music/compose.py poster",
+    "render": "node scripts/render.mjs",
+    "render:speakers": "node scripts/render.mjs Speakers",
+    "render:speaker": "node scripts/render.mjs Speaker",
+    "render:poster": "node scripts/render.mjs Poster",
+    "build": "npm run music && npm run render"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.534",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "remotion": "^4.0.534"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

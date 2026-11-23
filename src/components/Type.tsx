@@ -1,0 +1,112 @@
+import React from "react";
+import { interpolate } from "remotion";
+import { clamp, easeOut, exitOut, mix, ramp } from "../anim";
+import { cream, fonts, headingStyle, kickerStyle, palette } from "../theme";
+
+/** Words rising out of a mask, one after another. */
+export const Rise: React.FC<{
+  text: string;
+  frame: number;
+  delay?: number;
+  stagger?: number;
+  /** Scene length: words leave over its last frames when given. */
+  duration?: number;
+  style?: React.CSSProperties;
+}> = ({ text, frame, delay = 0, stagger = 3, duration, style }) => {
+  const words = text.split(" ");
+  const out = duration ? exitOut(frame, duration, 9) : 1;
+  return (
+    <span style={{ display: "inline", ...style }}>
+      {words.map((word, i) => {
+        const p = ramp(frame, delay + i * stagger, 22);
+        return (
+          <React.Fragment key={i}>
+            <span style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", padding: "0.04em 0 0.12em" }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  transform: `translateY(${mix(p, 105, 0) + mix(out, -40, 0)}%)`,
+                  opacity: Math.min(1, p * 2) * out,
+                }}
+              >
+                {word}
+              </span>
+            </span>
+            {i < words.length - 1 ? " " : null}
+          </React.Fragment>
+        );
+      })}
+    </span>
+  );
+};
+
+/** A heading of one or more lines; the line at `accent` takes the palette's ice blue. */
+export const Title: React.FC<{
+  lines: string[];
+  frame: number;
+  delay?: number;
+  size: number;
+  duration?: number;
+  accent?: number;
+  align?: React.CSSProperties["textAlign"];
+}> = ({ lines, frame, delay = 0, size, duration, accent, align = "left" }) => (
+  <div style={{ ...headingStyle, fontSize: size, textAlign: align }}>
+    {lines.map((line, i) => (
+      <div key={i} style={{ color: i === accent ? palette.ice : undefined }}>
+        <Rise text={line} frame={frame} delay={delay + i * 6} duration={duration} />
+      </div>
+    ))}
+  </div>
+);
+
+/** Uppercase mono label led by a short drawn rule. */
+export const Kicker: React.FC<{
+  text: string;
+  frame: number;
+  delay?: number;
+  size?: number;
+  duration?: number;
+  style?: React.CSSProperties;
+}> = ({ text, frame, delay = 0, size = 24, duration, style }) => {
+  const p = ramp(frame, delay, 20);
+  const out = duration ? exitOut(frame, duration, 9) : 1;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: out, ...style }}>
+      <div style={{ width: 56 * p, height: 3, borderRadius: 2, background: palette.terracotta, boxShadow: `0 0 12px ${palette.terracotta}` }} />
+      <div
+        style={{
+          ...kickerStyle,
+          fontSize: size,
+          opacity: p,
+          letterSpacing: `${interpolate(p, [0, 1], [0.45, 0.22], clamp)}em`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+/** Body copy read in: each word brightens as the reading point passes it. */
+export const ReadAlong: React.FC<{
+  text: string;
+  frame: number;
+  start: number;
+  /** Frames to read the whole text. */
+  length: number;
+  style?: React.CSSProperties;
+}> = ({ text, frame, start, length, style }) => {
+  const words = text.split(" ");
+  const head = interpolate(frame, [start, start + length], [0, words.length], { ...clamp, easing: easeOut });
+  return (
+    <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: palette.cream, ...style }}>
+      {words.map((word, i) => (
+        <span key={i} style={{ opacity: interpolate(head - i, [0, 2.5], [0.22, 1], clamp), color: cream(interpolate(head - i, [0, 2.5], [0.6, 1], clamp)) }}>
+          {word}
+          {i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </p>
+  );
+};

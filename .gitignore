@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+__pycache__/
+out/
+.DS_Store
+*.mp4
+node_modules
+
+# Design references kept locally, not used by the code
+presenter.svg
+poster.svg
+اطلاع رسانی.svg

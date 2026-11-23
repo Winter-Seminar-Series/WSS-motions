@@ -1,0 +1,12 @@
+{
+  "apiBase": "https://api.wss-sharif.com/api",
+  "speakers": { "eventId": 10 },
+  "speaker": { "eventId": 10, "name": "Alex Lamb" },
+  "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
+  "careers": {
+    "Sina Asadallahi": ["Facebook", "Amazon", "Netflix", "Google"]
+  },
+  "logos": {
+    "Netflix": "brand/orgs/netflix.svg"
+  }
+}
