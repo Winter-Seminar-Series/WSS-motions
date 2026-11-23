@@ -1,0 +1,37 @@
+{
+  "$comment": "Speakers of a past edition. Durations are seconds; keep them multiples of 0.625 (one beat at 96 BPM) and run `npm run music:speakers` after changing them.",
+  "video": { "fps": 30, "bpm": 96 },
+  "edition": "10th",
+  "backgroundOverlayOpacity": 0.12,
+  "scenes": [
+    { "type": "intro", "duration": 5.625, "title": ["Last Year", "Speakers"] },
+    { "type": "pages", "pageDuration": 4.375, "perPage": 3, "kicker": "Presentations" },
+    { "type": "panels", "pageDuration": 8.75, "kicker": "Round tables" },
+    { "type": "institutions", "duration": 5.625, "kicker": "Institutions",
+      "$order": "Display order: world ranking (QS), then international popularity and recognition. Unlisted institutions follow in order of first appearance.",
+      "order": [
+        "University of Cambridge",
+        "ETH Zürich",
+        "Microsoft",
+        "Cornell University",
+        "University of Toronto",
+        "The University of Edinburgh",
+        "The Chinese University of Hong Kong",
+        "LinkedIn",
+        "Huawei",
+        "KTH Royal Institute of Technology",
+        "Royal Holloway, University of London",
+        "Sharif University of Technology",
+        "University of Tehran",
+        "WU Vienna University of Economics and Business",
+        "Michigan Technological University",
+        "Mälardalen University",
+        "Digikala",
+        "Magnit",
+        "Aerendir Mobile Inc.",
+        "Yektanet",
+        "Dori"
+      ] },
+    { "type": "outro", "duration": 5.625, "title": ["Thank you,", "10th WSS speakers."] }
+  ]
+}
