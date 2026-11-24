@@ -49,29 +49,75 @@ export const presenterChip: React.CSSProperties = {
   fontWeight: 750,
 };
 
-const PresentationRule: React.FC<{ mirror?: boolean }> = ({ mirror = false }) => (
-  <svg viewBox="550 710 910 112" width="100%" height={34} preserveAspectRatio="none" aria-hidden="true" style={{ display: "block", transform: mirror ? "scaleX(-1)" : undefined }}>
-    <path
-      d="M1223.5 726L1254 757.144H556L576.004 777.147M1254.36 757L1272 774.644H574L616.504 817.147"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={14}
-    />
-    <path d="M1275 754.5l27.5-27.5 27.5 27.5-27.5 27.5zM1320 752.25l27.5-27.5 55 55-27.5 27.5zM1377.5 755l27.5-27.5 55 55-27.5 27.5z" fill="currentColor" />
-  </svg>
-);
+// The heading ornament of presenter.svg, in its own coordinates. Its two sides are the same strokes turned half a
+// turn, not mirrored: each double rule ends in an arrowhead on the right and a rising tail on the left.
+const RULE_Y = { top: 719, height: 105 };
+/** Units to pixels: the 105-unit band is 32px tall. */
+const RULE_SCALE = 32 / RULE_Y.height;
+const RULES = {
+  left: { x: 549, width: 731, d: "M1223.5 726L1254 757.144H556L576.004 777.147M1254.36 757L1272 774.644H574L616.504 817.147" },
+  right: { x: 2312, width: 731, d: "M2986.5 817.148L3017 786.005H2319L2339 766.001M3017.36 786.148L3035 768.505H2337L2379.5 726.001" },
+};
+// Two long rhombi and a small square either side of the title (38.9 × 77.8 and 38.9 × 38.9 rects turned 45°).
+const DIAMONDS = {
+  left: {
+    x: 1272,
+    rects: [
+      { w: 38.8909, h: 77.7818, transform: "matrix(-0.707107 -0.707107 -0.707107 0.707107 1444.5 755)" },
+      { w: 38.8909, h: 77.7818, transform: "matrix(-0.707107 -0.707107 -0.707107 0.707107 1386.75 752.25)" },
+      { w: 38.8909, h: 38.8909, transform: "matrix(-0.707107 -0.707107 -0.707107 0.707107 1329 749.5)" },
+    ],
+  },
+  right: {
+    x: 2145,
+    rects: [
+      { w: 38.8909, h: 77.7818, transform: "rotate(-45 2147 760) translate(2147 760)" },
+      { w: 38.8909, h: 77.7818, transform: "rotate(-45 2204.75 757.25) translate(2204.75 757.25)" },
+      { w: 38.8909, h: 38.8909, transform: "rotate(-45 2262.49 754.5) translate(2262.49 754.5)" },
+    ],
+  },
+};
+const DIAMONDS_WIDTH = 176;
 
-/** The double rules and diamond strokes above the illustration in presenter.svg. */
+/** The double rule: it stretches to fill its side of the heading. */
+const PresentationRule: React.FC<{ side: "left" | "right" }> = ({ side }) => {
+  const rule = RULES[side];
+  return (
+    <svg viewBox={`${rule.x} ${RULE_Y.top} ${rule.width} ${RULE_Y.height}`} width="100%" height={RULE_Y.height * RULE_SCALE} preserveAspectRatio="none" aria-hidden="true" style={{ display: "block", minWidth: 0 }}>
+      <path d={rule.d} fill="none" stroke="currentColor" strokeWidth={14} />
+    </svg>
+  );
+};
+
+/** The diamonds at their true proportions, each with the artwork's 20% black overlay. */
+const PresentationDiamonds: React.FC<{ side: "left" | "right" }> = ({ side }) => {
+  const { x, rects } = DIAMONDS[side];
+  return (
+    <svg viewBox={`${x} ${RULE_Y.top} ${DIAMONDS_WIDTH} ${RULE_Y.height}`} width={DIAMONDS_WIDTH * RULE_SCALE} height={RULE_Y.height * RULE_SCALE} aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+      {rects.map((r, i) => (
+        <g key={i} transform={r.transform}>
+          <rect width={r.w} height={r.h} fill="currentColor" />
+          <rect width={r.w} height={r.h} fill="black" fillOpacity={0.2} />
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+/** The double rules and diamonds either side of a section title, as in presenter.svg. */
 export const PresenterSectionHeading: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => {
   const L = useFrameLayout();
   return (
-    <div style={{ minHeight: L.pick(56, 48), display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", alignItems: "center", gap: 9, color: presenterColors.maroon, ...style }}>
-      <PresentationRule />
-      <span style={{ ...presenterTitle, fontSize: 36, lineHeight: 1.1 }}>{text}</span>
-      <PresentationRule mirror />
+    <div style={{ minHeight: L.pick(56, 48), display: "flex", alignItems: "center", color: presenterColors.maroon, ...style }}>
+      <div style={{ flex: 1, minWidth: 0 }}><PresentationRule side="left" /></div>
+      <PresentationDiamonds side="left" />
+      <span style={{ ...presenterTitle, fontSize: 36, lineHeight: 1.1, margin: "0 8px", whiteSpace: "nowrap" }}>{text}</span>
+      <PresentationDiamonds side="right" />
+      <div style={{ flex: 1, minWidth: 0 }}><PresentationRule side="right" /></div>
     </div>
   );
 };
+
 
 // Geometry of the keyline frame and masthead in the 11th-edition announcement artwork (a 3629-unit square),
 // in pixels of a 1080-wide frame.
@@ -82,11 +128,11 @@ const keylines = [
   { inset: 178.31 * ART, radius: 84.56 * ART, gapEnd: 1240.77 * ART, stroke: 7.53 * ART },
 ];
 /** The bottom lines stop short of the sponsor row on the closing scene. */
-const sponsorGapEnd = 527.5 * ART;
+const sponsorGapEnd = 430.5 * ART;
 /** The two slashes either side of the masthead, relative to the outer top line. */
 const slashes = { x: [1209.67 * ART, 1231.75 * ART], top: (124.42 - 156.95) * ART, dx: 43.17 * ART, dy: 74.78 * ART, stroke: 6.67 * ART };
-/** The sponsor row (presenter-sponsors.svg spans x 560-3070, y 3340-3560 of the artwork). */
-const sponsorRow = { width: 2510 * ART, height: 220 * ART, above: (3469.92 - 3340) * ART };
+/** The sponsor row, APK included (presenter-sponsors.svg is the footer of اطلاع رسانی-1.svg: x 440-3190, y 3340-3560). */
+const sponsorRow = { width: 2750 * ART, height: 220 * ART, above: (3469.92 - 3340) * ART };
 
 // The mountain edge of the website's headers (wss-sharif.ir `.edge-bottom` / `.edge-top`): one tile is
 // 1121.5 × 466.9 units, laid 2.4018 times as wide as it is tall. Drawn as unfilled cream lines: the mountain
