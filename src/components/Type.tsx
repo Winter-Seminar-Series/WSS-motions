@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate } from "remotion";
-import { clamp, easeOut, exitOut, mix, ramp } from "../anim";
+import { clamp, exitOut, mix, ramp } from "../anim";
 import { cream, fonts, headingStyle, kickerStyle, palette } from "../theme";
 
 /** Words rising out of a mask, one after another. */
@@ -103,7 +103,7 @@ export const ReadAlong: React.FC<{
   // A word reaches full strength once the reading point is FADE words past it: run on past the end so the last
   // words finish too.
   const FADE = 2.5;
-  const head = interpolate(frame, [start, start + length], [0, words.length + FADE], { ...clamp, easing: easeOut });
+  const head = interpolate(frame, [start, start + length], [0, words.length + FADE], clamp);
   return (
     <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: ink(1), ...style }}>
       {words.map((word, i) => (

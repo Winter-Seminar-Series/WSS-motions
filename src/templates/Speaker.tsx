@@ -167,7 +167,7 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
             <Details rows={roleRows(speaker)} size={L.pick(25, 24)} />
           </div>
         </div>
-        <ReadAlong text={speaker.intro} frame={frame} start={16} length={Math.round(frames * 0.5)} ink={maroon} style={{ fontSize: L.pick(42, 38), lineHeight: 1.32, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
+        <ReadAlong text={speaker.intro} frame={frame} start={16} length={frames - 16 - 45} ink={maroon} style={{ fontSize: L.pick(42, 38), lineHeight: 1.32, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
         {speaker.highlights.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: L.pick(26, 20) }}>
             {speaker.highlights.map((h, i) => (
@@ -273,7 +273,7 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
           <Rise text={talk.title} frame={frame} delay={10} stagger={2} />
         </div>
         <div style={{ height: 1, margin: L.pick("26px 0 24px", "20px 0 18px"), background: presenterColors.divider, width: `${ramp(frame, 24, 30) * 100}%` }} />
-        <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(29, 24), lineHeight: 1.42, color: maroon(0.85), opacity: ramp(frame, 30, 24) }}>{talk.abstract}</div>
+        <ReadAlong text={talk.abstract} frame={frame} start={30} length={frames - 30 - 45} ink={maroon} style={{ fontSize: L.pick(29, 24), lineHeight: 1.42 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: L.pick(28, 20), opacity: ramp(frame, 38, 20) }}>
           <SpeakerIdentity speaker={speaker} size={photo} />
           <div style={{ flex: 1, minWidth: 0 }}>
