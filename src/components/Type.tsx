@@ -95,14 +95,19 @@ export const ReadAlong: React.FC<{
   start: number;
   /** Frames to read the whole text. */
   length: number;
+  /** Text colour at a given alpha: cream over the art, maroon on the light presenter panels. */
+  ink?: (alpha: number) => string;
   style?: React.CSSProperties;
-}> = ({ text, frame, start, length, style }) => {
+}> = ({ text, frame, start, length, ink = cream, style }) => {
   const words = text.split(" ");
-  const head = interpolate(frame, [start, start + length], [0, words.length], { ...clamp, easing: easeOut });
+  // A word reaches full strength once the reading point is FADE words past it: run on past the end so the last
+  // words finish too.
+  const FADE = 2.5;
+  const head = interpolate(frame, [start, start + length], [0, words.length + FADE], { ...clamp, easing: easeOut });
   return (
-    <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: palette.cream, ...style }}>
+    <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: ink(1), ...style }}>
       {words.map((word, i) => (
-        <span key={i} style={{ opacity: interpolate(head - i, [0, 2.5], [0.22, 1], clamp), color: cream(interpolate(head - i, [0, 2.5], [0.6, 1], clamp)) }}>
+        <span key={i} style={{ opacity: interpolate(head - i, [0, FADE], [0.22, 1], clamp), color: ink(interpolate(head - i, [0, FADE], [0.6, 1], clamp)) }}>
           {word}
           {i < words.length - 1 ? " " : ""}
         </span>
