@@ -8,6 +8,8 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Speakers | A look back at the 10th WSS: seminar speakers, round tables, institutions | `Speakers-Story`, `Speakers-Post` |
 | Speaker | Featured speaker, biography, career, talk, registration | `Speaker-Story`, `Speaker-Post` |
 | Poster | Poster competition promotional scenes | `Poster-Story`, `Poster-Post` |
+| Discount | Special-discount promo with the registration code | `Discount-Story`, `Discount-Post` |
+| PosterReveal | The event poster building itself up, ending on the poster (1080×1528); layers from `npm run poster:layers` | `PosterReveal` |
 
 ## Setup
 
@@ -26,9 +28,9 @@ Activate `.venv` in each shell before running music/build commands. JavaScript v
 ```bash
 npm run studio            # fetch API content into memory, then open Studio
 npm run render            # fetch fresh API content, render all videos and covers
-npm run render:speaker    # one template, both formats (also :speakers, :poster)
+npm run render:speaker    # one template, both formats (also :speakers, :poster, :discount, :poster-reveal)
 node scripts/render.mjs Poster-Post   # one composition
-npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster)
+npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster, :discount, :poster-reveal)
 npm run build             # synthesize music, then render all videos
 npm run typecheck
 npm test                  # API and animation regression checks; no external network needed
@@ -92,7 +94,7 @@ scripts/render.mjs          fetches content and renders MP4s/covers
 music/compose.py            synthesizes music using the live seminar count
 src/Root.tsx                every template × format
 src/timeline.ts             scene timing (music/compose.py mirrors it)
-src/templates/              Speakers, Speaker, Poster
+src/templates/              Speakers, Speaker, Poster, Discount, PosterReveal
 src/components/             shared scenery, typography, glass panels, portraits
 public/brand/               artwork extracted from this_year_background_theme.svg
 public/clips/               poster-session footage

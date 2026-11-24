@@ -4,8 +4,9 @@
  * template's title is fully on screen.
  *
  *   node scripts/render.mjs              every template, both formats
- *   node scripts/render.mjs Speaker      one template (Speakers | Speaker | Poster)
+ *   node scripts/render.mjs Speaker      one template (Speakers | Speaker | Poster | Discount)
  *   node scripts/render.mjs Poster-Post  one composition
+ *   node scripts/render.mjs PosterReveal the poster coming together, at the poster's own size
  *
  * H.264 + AAC, yuv420p and faststart: what Instagram and Telegram take without re-encoding the picture badly.
  */
@@ -18,12 +19,15 @@ import { loadWssContent } from './wss-api.mjs';
 import sources from '../data/sources.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATES = { Speakers: 105, Speaker: 100, Poster: 105 }; // cover frame of each
+const TEMPLATES = { Speakers: 105, Speaker: 100, Poster: 105, Discount: 230, PosterReveal: 337 }; // cover frame of each
 const FORMATS = ['Story', 'Post'];
+/** Templates rendered at one fixed size (the poster's own shape) rather than in both formats. */
+const SINGLE = new Set(['PosterReveal']);
+const kebab = (name) => name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 
 const filter = process.argv[2];
 const ids = Object.keys(TEMPLATES)
-  .flatMap((t) => FORMATS.map((f) => `${t}-${f}`))
+  .flatMap((t) => (SINGLE.has(t) ? [t] : FORMATS.map((f) => `${t}-${f}`)))
   .filter((id) => !filter || id === filter || id.startsWith(`${filter}-`));
 
 if (ids.length === 0) {
@@ -32,8 +36,8 @@ if (ids.length === 0) {
 }
 
 for (const template of new Set(ids.map((id) => id.split('-')[0]))) {
-  const music = join(ROOT, 'public', 'music', `${template.toLowerCase()}.wav`);
-  if (!existsSync(music)) console.warn(`! public/music/${template.toLowerCase()}.wav is missing: run npm run music first`);
+  const music = join(ROOT, 'public', 'music', `${kebab(template)}.wav`);
+  if (!existsSync(music)) console.warn(`! public/music/${kebab(template)}.wav is missing: run npm run music first`);
 }
 
 const remotion = join(ROOT, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
