@@ -10,3 +10,8 @@ node_modules
 presenter.svg
 poster.svg
 اطلاع رسانی.svg
+اطلاع رسانی-1.svg
+
+# Third-party agent skills installed locally (music-generator is AGPL-3.0), not part of the project
+.claude/skills/
+skills-lock.json
