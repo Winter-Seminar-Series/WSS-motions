@@ -228,7 +228,12 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
           return (
             <div key={step.name} style={{ ...presenterSurface, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
               <LogoTile src={step.logo} name={step.name} size={tile} style={{ zIndex: 3, borderRadius: 15, boxShadow: "none", background: palette.cream, transform: `scale(${mix(p, 0.85, 1)})` }} />
-              <div style={{ ...presenterTitle, flex: 1, fontSize: L.pick(38, 32), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...presenterTitle, fontSize: L.pick(38, 32), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
+                {(step.role ?? (now ? speaker.role : undefined)) && (
+                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(24, 21), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
+                )}
+              </div>
               {now && <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 18, opacity: ramp(frame, 36, 18) }}>Now</div>}
             </div>
           );

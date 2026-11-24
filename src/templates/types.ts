@@ -3,6 +3,8 @@
 export interface Organization {
   name: string;
   logo: string | null;
+  /** Role there, from the API or data/roles.json. */
+  role?: string;
 }
 
 export interface SpeakerSummary {

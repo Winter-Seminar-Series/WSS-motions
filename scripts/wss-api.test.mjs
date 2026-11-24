@@ -60,6 +60,18 @@ test('loads API data in memory, keeps remote images, and rejects invalid respons
   }
   await assert.rejects(loadWssContent({ ...sources, careers: { Nobody: ['Lab'] } }), /not in the API: Nobody/);
 
+  const roles = { $comment: 'ignored', 'test speaker': { lab: { role: 'Intern', source: 'https://lab.example/people' } } };
+  const withRoles = await loadWssContent(sources, { roles });
+  for (const p of [withRoles.speakersData.speakers[0], withRoles.speakersData.roundTables[0].speakers[0], withRoles.speakerData.speaker]) {
+    assert.deepEqual(p.career, [{ name: 'Lab', logo, role: 'Intern' }]);
+  }
+  await assert.rejects(loadWssContent(sources, { roles: { Nobody: { Lab: { role: 'Intern', source: 'x' } } } }), /not in the API: Nobody/);
+  await assert.rejects(loadWssContent(sources, { roles: { 'Test Speaker': { Elsewhere: { role: 'Intern', source: 'x' } } } }), /not in their career/);
+  await assert.rejects(loadWssContent(sources, { roles: { 'Test Speaker': { Lab: { role: 'Intern' } } } }), /needs a role and a source/);
+  seminars = [{ ...session, speaker: { ...person, career: [{ name: 'Lab', logo, role: 'API role' }] } }];
+  assert.equal((await loadWssContent(sources, { roles })).speakerData.speaker.career[0].role, 'API role');
+  seminars = [session];
+
   seminars = [{ ...session, sub_event: { ...session.sub_event, name: 'Updated API talk' } }];
   assert.equal((await loadWssContent(sources)).speakerData.talk.title, 'Updated API talk');
   for (const invalid of [{ detail: 'Unexpected shape' }, [{}], []]) {

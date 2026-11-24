@@ -53,16 +53,20 @@ The music generator also queries the API for seminar and round-table page counts
 | --- | --- |
 | `data/sources.json` | API base, event IDs, featured speaker selection, career logo corrections |
 | `data/edition.json` | Branding and unpublished promotional edition details |
+| `data/roles.json` | Career roles the API lacks, each with its source |
 | `data/templates/*.json` | Scene timing and editorial copy |
 
 The API base defaults to `https://api.wss-sharif.com/api`; override it with `WSS_API` for another backend.
 Event IDs are `core_event.id`, not edition numbers. The selected speaker is currently Alex Lamb from event 10.
 His talk uses its actual API schedule. To announce another speaker, publish them and their seminar in the
 backend, change `speaker.eventId` and `speaker.name` in `data/sources.json`, then restart Studio or render.
-The introduction uses the first two sentences of the API biography. The only local correction is `careers` in
-`data/sources.json`: it replaces a person's career logos, in order. Each organization uses the API logo of any
+The introduction uses the first two sentences of the API biography. There are two local corrections. `careers` in
+`data/sources.json` replaces a person's career logos, in order. Each organization uses the API logo of any
 organization with that name, else a path under `public/` given in `logos` (such as `brand/orgs/netflix.svg`).
-Fix the backend too, then remove the correction.
+`data/roles.json` adds the role a person held at each career organization, which the API does not publish yet:
+by person, then by organization as named in their career, with a `source` URL for each so it can be checked.
+The Speaker career scene shows it under the organization. A person or organization missing from the API content
+stops the command. Confirm roles with the speaker before publishing. Fix the backend too, then remove the correction.
 
 The API currently publishes editions 1–10 and has no endpoint for poster competition rules, awards, eligibility,
 or submission deadlines. The 11th-edition branding and poster promotional copy remain local editorial

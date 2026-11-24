@@ -1,5 +1,8 @@
-/** Fetch public WSS content into memory. Remote media URLs pass through unchanged. */
-export async function loadWssContent(sources, { signal } = {}) {
+/**
+ * Fetch public WSS content into memory. Remote media URLs pass through unchanged. `roles` (data/roles.json) adds
+ * the career roles the API lacks.
+ */
+export async function loadWssContent(sources, { signal, roles = {} } = {}) {
   const api = (process.env.WSS_API ?? sources.apiBase).replace(/\/$/, '');
   const events = new Map();
   async function getEvent(eventId) {
@@ -76,7 +79,36 @@ export async function loadWssContent(sources, { signal } = {}) {
     },
   };
   applyCareerOverrides(content, sources);
+  applyCareerRoles(content, roles);
   return content;
+}
+
+const everyone = ({ speakersData, speakerData }) =>
+  [...speakersData.speakers, ...speakersData.roundTables.flatMap((table) => table.speakers), speakerData.speaker];
+
+/**
+ * Editorial career roles (`data/roles.json`): by person, then by organization as named in their career. An API role
+ * wins. A person or organization that isn't in the API content is an error, so stale entries can't slip through.
+ */
+function applyCareerRoles(content, roles) {
+  const key = (name) => name.trim().toLowerCase();
+  const people = everyone(content);
+  for (const [name, byOrg] of Object.entries(roles)) {
+    if (name.startsWith('$')) continue;
+    if (!byOrg || typeof byOrg !== 'object' || Array.isArray(byOrg)) throw new Error(`Invalid roles for ${name}`);
+    const matches = people.filter((p) => key(p.name) === key(name));
+    if (!matches.length) throw new Error(`Roles for someone not in the API: ${name}`);
+    for (const [org, entry] of Object.entries(byOrg)) {
+      if (!entry || typeof entry.role !== 'string' || !entry.role.trim() || typeof entry.source !== 'string' || !entry.source.trim()) {
+        throw new Error(`Invalid role for ${name} at ${org}: needs a role and a source`);
+      }
+      for (const p of matches) {
+        const step = p.career.find((c) => key(c.name) === key(org));
+        if (!step) throw new Error(`Role for ${name} at ${org}, which is not in their career`);
+        step.role ??= entry.role.trim();
+      }
+    }
+  }
 }
 
 /**
@@ -137,7 +169,12 @@ function toSpeaker(raw) {
     institution: raw.current_organization?.name ?? organization,
     orgLogo: mediaUrl(raw.current_organization?.logo),
     photo: mediaUrl(raw.image),
-    career: (raw.career ?? []).filter(Boolean).map((org) => ({ name: org.name, logo: mediaUrl(org.logo) })),
+    career: (raw.career ?? []).filter(Boolean).map((org) => ({
+      name: org.name,
+      logo: mediaUrl(org.logo),
+      // The API has no career roles yet; take one if it gains a field, else data/roles.json fills it in.
+      ...(typeof org.role === 'string' && org.role.trim() ? { role: org.role.trim() } : {}),
+    })),
     bio: raw.description.replace(/\s+/g, ' ').trim(),
   };
 }
