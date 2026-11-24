@@ -27,6 +27,54 @@ export const presenterSurface: React.CSSProperties = {
   borderRadius: 27,
 };
 
+/**
+ * Frosted glass, as in the speaker design: the same milk over a strong blur of whatever is behind (the W and sky
+ * melt into soft colour), a faint sheen toward the top-left, a thin bright rim and a soft inner glow, no outer
+ * shadow. It covers about 59% of the scene behind, as the design's PNG does. Keep opacity, filter and blend modes
+ * off its ancestors, or the blur has nothing to read.
+ */
+export const presenterGlass: React.CSSProperties = {
+  borderRadius: 27,
+  background: [
+    "linear-gradient(160deg, #FFFFFF14 0%, #FFFFFF00 45%)",
+    "linear-gradient(#F9EFD14D, #F9EFD14D)",
+    "#FFFFFF61",
+  ].join(", "),
+  backdropFilter: "blur(28px) saturate(1.1)",
+  boxShadow: [
+    "inset 0 1.5px 0 #FFFFFF66", // the bright top edge
+    "inset 0 0 0 1.5px #FFFFFF26", // the rim all round
+    "inset 0 0 28px #FFFFFF1A", // glow inside the edges
+  ].join(", "),
+};
+
+/**
+ * A box over the frosted panel, as in the speaker design's details box: maroon at 20% in the SVG, 25% here to land on the PNG's brown, 53-unit radius (16px). No
+ * blur of its own: inside the glass a backdrop filter only sees the panel's milk, so it would wash the maroon out.
+ * Its type: terracotta icons, regular dark-slate lines, the highlighted line SemiBold maroon.
+ */
+export const presenterInset: React.CSSProperties = {
+  background: "#62281E40",
+  borderRadius: 16,
+};
+export const presenterInk = { text: "#1F2D30", icon: "#A2614A" };
+
+/**
+ * The section divider of the speaker design: a 24-unit (7px) terracotta bar under the talk title, solid at the left
+ * and fading out by the right edge of the column. `grow` (0..1) draws it in from the left.
+ */
+export const PresenterRule: React.FC<{ grow?: number; style?: React.CSSProperties }> = ({ grow = 1, style }) => (
+  <div
+    style={{
+      height: 7,
+      width: `${grow * 100}%`,
+      background: "linear-gradient(90deg, #A2614A, #A2614A00)",
+      flexShrink: 0,
+      ...style,
+    }}
+  />
+);
+
 export const presenterTitle: React.CSSProperties = {
   fontFamily: fonts.sans,
   fontWeight: 800,
@@ -176,6 +224,33 @@ const MountainBand: React.FC<{ id: string; width: number; edge: MountainEdge }> 
  * The double keyline frame, masthead and closing sponsor row from the 11th-edition announcement artwork.
  * Outside the closing scene the bottom gap holds the website; from `sponsorsFrom` it opens to the sponsor row.
  */
+/**
+ * The frosted tab over the panel in the speaker design: 1104 × 302 units of the 3629-unit artwork with the panel's
+ * corner radius, its lower 121 units tucked under the panel, the title centred in the 181 that show. It grows past
+ * 1104 for a longer title. Put it directly before the panel it heads, with no gap, so the panel overlaps it.
+ */
+const tab = { width: 1104 * ART, height: 302 * ART, under: 121 * ART, radius: 90.31 * ART, fontSize: 103 * ART, pad: 120 * ART };
+
+export const PresenterTab: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => (
+  <div
+    style={{
+      ...presenterGlass,
+      borderRadius: tab.radius,
+      alignSelf: "center",
+      minWidth: tab.width,
+      height: tab.height,
+      marginBottom: -tab.under,
+      padding: `0 ${tab.pad}px`,
+      display: "flex",
+      justifyContent: "center",
+      ...style,
+    }}
+  >
+    {/* Maroon under the design's 20% black. */}
+    <div style={{ height: tab.height - tab.under, display: "flex", alignItems: "center", fontFamily: fonts.sans, fontWeight: 700, fontSize: tab.fontSize, lineHeight: 1, color: "#4E2018", whiteSpace: "nowrap" }}>{text}</div>
+  </div>
+);
+
 export const PresenterFrame: React.FC<{ edition: string; website: string; sponsorsFrom?: number }> = ({ edition, website, sponsorsFrom }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();

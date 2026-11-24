@@ -1,7 +1,7 @@
 {
   "$comment": "New-speaker announcement. Speaker and talk are fetched from the API using data/sources.json. Durations are seconds (multiples of 0.625, one beat at 96 BPM); run `npm run music:speaker` after changing them.",
   "video": { "fps": 30, "bpm": 96 },
-  "backgroundOverlayOpacity": 0.12,
+  "backgroundOverlayOpacity": 0,
   "scenes": [
     { "type": "intro", "duration": 4.375, "kicker": "11th WSS · Speaker announcement", "title": ["Meet our", "next speaker"] },
     { "type": "reveal", "duration": 6.25, "kicker": "Featured speaker" },
