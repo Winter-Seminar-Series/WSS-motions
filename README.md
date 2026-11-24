@@ -93,9 +93,10 @@ Brand artwork, fonts, footage, and generated music are project assets. API speak
 scripts/wss-api.mjs         validates API content, maps it to in-memory props
 scripts/studio.mjs          fetches content and launches Studio
 scripts/render.mjs          fetches content and renders MP4s/covers
-music/compose.py            synthesizes music using the live seminar count
+music/compose.py            synthesizes the Speakers and Poster music (Speakers uses the live seminar count)
+music/speaker.py            synthesizes the Speaker music (its own score and engine)
 src/Root.tsx                every template × format
-src/timeline.ts             scene timing (music/compose.py mirrors it)
+src/timeline.ts             scene timing (both music scripts mirror it)
 src/templates/              Speakers, Speaker, Poster
 src/components/             shared scenery, typography, glass panels, portraits
 public/brand/               artwork extracted from this_year_background_theme.svg
@@ -111,7 +112,8 @@ glass scenes. On a story, everything important sits between y = 340 and 1580, cl
 `opacity`, `filter` or `mix-blend-mode` on an ancestor of a `<Glass>` panel: the panel turns clear. Animate the
 panel itself (`enterExit()` returns styles for exactly that).
 
-**Music.** `music/compose.py` (numpy/scipy) builds each track from felt piano, pads, sub bass, drums, plucks and
+**Music.** `music/compose.py` (Speakers, Poster) and `music/speaker.py` (Speaker) are separate, self-contained
+scripts, so changing one score never touches the other. Both (numpy/scipy) build each track from felt piano, pads, sub bass, drums, plucks and
 bells, with risers into reveals, impacts on key cuts, whooshes on the others, a bell as each card lands, sidechain
 pumping, a convolution reverb, and mastering to −15 LUFS with a −1 dBFS ceiling. It is all original synthesis: no
 samples, so nothing to license.
