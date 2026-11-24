@@ -82,7 +82,7 @@ Regenerate music after seminar or round-table page counts change so the score ma
 
 The Speakers recap presents the previous edition in Raleway with the current edition's layered mountain art and
 maroon, terracotta and cream presenter-card palette. Its opening draws in the W before the title settles.
-The slash masthead and diamond Presentations heading come from `presenter.svg`. Seminar cards place the
+The slash masthead and diamond Presentations heading come from `references/presenter.svg`. Seminar cards place the
 institution seal on the portrait and group the role and organization in an inset below the speaker's name.
 Career logos wrap in API order. Each round table shows all its panelists together, followed by the
 institutions scene. The opening and closing use the event date from the API.
@@ -99,11 +99,12 @@ src/Root.tsx                every template × format
 src/timeline.ts             scene timing (both music scripts mirror it)
 src/templates/              Speakers, Speaker, Poster
 src/components/             shared scenery, typography, glass panels, portraits
-public/brand/               artwork extracted from this_year_background_theme.svg
+public/brand/               artwork extracted from references/this_year_background_theme.svg
+references/                 picture and design references (only the key art and palette are tracked)
 public/clips/               poster-session footage
 ```
 
-**Design.** Palette from `pallete.pdf`: maroon `#62281E`, cream `#F9EFD1`, terracotta `#A2614A`, ice `#BBCCD9`.
+**Design.** Palette from `references/pallete.pdf`: maroon `#62281E`, cream `#F9EFD1`, terracotta `#A2614A`, ice `#BBCCD9`.
 Type is Manrope (the website's face) with JetBrains Mono for labels; both are SIL OFL. The background is the real
 key art taken apart, so the W draws itself between the sky and the mountain, and the art blurs and darkens behind the
 glass scenes. On a story, everything important sits between y = 340 and 1580, clear of Instagram's own overlays.
