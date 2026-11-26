@@ -45,25 +45,28 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
     if (!events.has(eventId)) events.set(eventId, getSessions('seminar', eventId));
     return events.get(eventId);
   }
-  const [archive, panels, featured, event] = await Promise.all([
+  const picks = sources.featured;
+  if (!Array.isArray(picks) || !picks.length) throw new Error('data/sources.json needs a non-empty "featured" list of speakers');
+  const [archive, panels, event, ...seminarLists] = await Promise.all([
     seminars(sources.speakers.eventId),
     getSessions('round-table', sources.speakers.eventId),
-    seminars(sources.speaker.eventId),
     getEvent(sources.speakers.eventId),
+    ...picks.map((pick) => (pick?.manual ? [] : seminars(pick?.eventId))),
   ]);
   if (!archive.length) throw new Error('The selected edition has no seminar speakers');
-  const edits = sources.speaker.edits ?? {};
-  const item = featured.find((s) => s.speaker.name.trim().toLowerCase() === sources.speaker.name.trim().toLowerCase());
-  if (!item && !sources.speaker.manual) throw new Error(`No seminar by "${sources.speaker.name}" in event ${sources.speaker.eventId} (set "manual": true to define the speaker in data/sources.json)`);
-  const person = item ? toSpeaker(item.speaker) : { id: 0, name: sources.speaker.name.trim(), role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' };
-  const sub = item?.sub_event ?? { name: '', date: '', starting_time: '00:00:00', ending_time: '00:00:00', venue: 'V', description: '' };
-  const content = {
-    speakersData: {
-      event,
-      speakers: archive.map((s) => ({ ...toSpeaker(s.speaker), talk: s.sub_event.name.trim() })),
-      roundTables: panels.map((p) => ({ title: p.sub_event.name.trim(), speakers: p.speakers.map(toSpeaker) })),
-    },
-    speakerData: {
+  const slugs = new Set();
+  const featured = picks.map((pick, i) => {
+    if (!pick || typeof pick.name !== 'string' || !pick.name.trim()) throw new Error(`Featured speaker ${i + 1} needs a name`);
+    const item = seminarLists[i].find((s) => s.speaker.name.trim().toLowerCase() === pick.name.trim().toLowerCase());
+    if (!item && !pick.manual) throw new Error(`No seminar by "${pick.name}" in event ${pick.eventId} (set "manual": true to define the speaker in data/sources.json)`);
+    const slug = speakerSlug(pick.name);
+    if (!slug) throw new Error(`Cannot make a composition ID from "${pick.name}"`);
+    if (slugs.has(slug)) throw new Error(`Featured speaker listed twice: ${pick.name}`);
+    slugs.add(slug);
+    const person = item ? toSpeaker(item.speaker) : { id: 0, name: pick.name.trim(), role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' };
+    const sub = item?.sub_event ?? { name: '', date: '', starting_time: '00:00:00', ending_time: '00:00:00', venue: 'V', description: '' };
+    return {
+      slug,
       speaker: {
         ...person,
         intro: (person.bio.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).slice(0, 2).map((s) => s.trim()).join(' '),
@@ -77,16 +80,28 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
         mode: sub.venue === 'P' ? 'In-person' : 'Online',
         abstract: sub.description.replace(/\s+/g, ' ').trim(),
       },
+    };
+  });
+  const content = {
+    speakersData: {
+      event,
+      speakers: archive.map((s) => ({ ...toSpeaker(s.speaker), talk: s.sub_event.name.trim() })),
+      roundTables: panels.map((p) => ({ title: p.sub_event.name.trim(), speakers: p.speakers.map(toSpeaker) })),
     },
+    featured,
   };
   applyCareerOverrides(content, sources);
   applyCareerRoles(content, roles);
-  applySpeakerEdits(content, edits, sources);
+  featured.forEach((data, i) => applySpeakerEdits(data, picks[i].edits ?? {}, sources));
   return content;
 }
 
-const everyone = ({ speakersData, speakerData }) =>
-  [...speakersData.speakers, ...speakersData.roundTables.flatMap((table) => table.speakers), speakerData.speaker];
+const everyone = ({ speakersData, featured }) =>
+  [...speakersData.speakers, ...speakersData.roundTables.flatMap((table) => table.speakers), ...featured.map((f) => f.speaker)];
+
+/** Composition-safe ID from a name: "Karl Friston" -> "karl-friston". */
+export const speakerSlug = (name) =>
+  name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
  * Editorial career roles (`data/roles.json`): by person, then by organization as named in their career. An API role
@@ -114,13 +129,12 @@ function applyCareerRoles(content, roles) {
 }
 
 /**
- * Manual edits to the featured speaker (`sources.speaker.edits`), applied over the API data, or over an empty
+ * Manual edits to a featured speaker (`sources.featured[].edits`), applied over the API data, or over an empty
  * speaker when `manual` is set. Every field is optional. Text: role, organization, institution, bio, intro.
  * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo, role}).
  * Talk: edits.talk = { title, date, start, end, mode, abstract }.
  */
-function applySpeakerEdits(content, edits, { logos = {} }) {
-  const { speaker, talk } = content.speakerData;
+function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
   const lower = (s) => s.trim().toLowerCase();
   const localLogos = new Map(Object.entries(logos).map(([n, path]) => [lower(n), path]));
   const known = new Map();
@@ -166,8 +180,7 @@ function applyCareerOverrides(content, { careers = {}, logos = {} }) {
   const entries = Object.entries(careers);
   if (!entries.length) return;
   const key = (name) => name.trim().toLowerCase();
-  const { speakers, roundTables } = content.speakersData;
-  const people = [...speakers, ...roundTables.flatMap((table) => table.speakers), content.speakerData.speaker];
+  const people = everyone(content);
   const apiLogos = new Map();
   for (const p of people) {
     for (const org of [{ name: p.institution, logo: p.orgLogo }, ...p.career]) {

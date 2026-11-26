@@ -6,7 +6,7 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Template | Content | Compositions |
 | --- | --- | --- |
 | Speakers | A look back at the 10th WSS: seminar speakers, round tables, institutions | `Speakers-Story`, `Speakers-Post` |
-| Speaker | Featured speaker, biography, career, talk, registration | `Speaker-Story`, `Speaker-Post` |
+| Speaker | Featured speaker, biography, career, talk, registration. One pair per featured speaker | `Speaker-<slug>-Story`, `Speaker-<slug>-Post` (e.g. `Speaker-karl-friston-Story`) |
 | Poster | Poster competition promotional scenes | `Poster-Story`, `Poster-Post` |
 
 ## Setup
@@ -26,7 +26,8 @@ Activate `.venv` in each shell before running music/build commands. JavaScript v
 ```bash
 npm run studio            # fetch API content into memory, then open Studio
 npm run render            # fetch fresh API content, render all videos and covers
-npm run render:speaker    # one template, both formats (also :speakers, :poster)
+npm run render:speaker    # one template, both formats (also :speakers, :poster); Speaker renders every featured speaker
+node scripts/render.mjs Speaker-karl-friston   # one featured speaker, both formats
 node scripts/render.mjs Poster-Post   # one composition
 npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster)
 npm run build             # synthesize music, then render all videos
@@ -56,15 +57,15 @@ The music generator also queries the API for seminar and round-table page counts
 
 | Configuration | Purpose |
 | --- | --- |
-| `data/sources.json` | API base, event IDs, featured speaker selection, career logo corrections |
+| `data/sources.json` | API base, event IDs, featured speakers, career logo corrections |
 | `data/edition.json` | Branding and unpublished promotional edition details |
 | `data/roles.json` | Career roles the API lacks, each with its source |
 | `data/templates/*.json` | Scene timing and editorial copy |
 
 The API base defaults to `https://api.wss-sharif.com/api`; override it with `WSS_API` for another backend.
-Event IDs are `core_event.id`, not edition numbers. The selected speaker is currently Alex Lamb from event 10.
-His talk uses its actual API schedule. To announce another speaker, publish them and their seminar in the
-backend, change `speaker.eventId` and `speaker.name` in `data/sources.json`, then restart Studio or render.
+Event IDs are `core_event.id`, not edition numbers. Each talk uses its actual API schedule. To announce another
+speaker, publish them and their seminar in the backend, add an entry to `featured` in `data/sources.json`, then
+restart Studio or render.
 The introduction uses the first two sentences of the API biography. There are two local corrections. `careers` in
 `data/sources.json` replaces a person's career logos, in order. Each organization uses the API logo of any
 organization with that name, else a path under `public/` given in `logos` (such as `brand/orgs/netflix.svg`).
@@ -124,9 +125,11 @@ bells, with risers into reveals, impacts on key cuts, whooshes on the others, a 
 pumping, a convolution reverb, and mastering to −15 LUFS with a −1 dBFS ceiling. It is all original synthesis: no
 samples, so nothing to license.
 
-## Editing the featured speaker
+## Editing the featured speakers
 
-`data/sources.json` → `speaker` picks the person (`eventId` + `name`) from the WSS API. Add an `edits` object to override
+`data/sources.json` → `featured` is a list. Each entry picks a person (`eventId` + `name`) from the WSS API and gets its
+own folder under Speaker in Studio, named after the person (`Karl Friston` → `karl-friston`). Each folder holds a Story
+and a Post composition. All speakers share the 60-second Speaker timeline and soundtrack. Add an `edits` object to an entry to override
 anything: `role`, `organization`, `institution`, `bio`, `intro`, `photo`, `orgLogo` (URL or path under `public/`),
 `highlights`, `career` (names or `{name, logo}`) and `talk` (`title`, `date`, `start`, `end`, `mode`, `abstract`).
 Set `"manual": true` to define a speaker that is not in the API at all (name + `edits.talk.title` are required).

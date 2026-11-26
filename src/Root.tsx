@@ -1,5 +1,6 @@
 import React from "react";
-import { Composition, Folder } from "remotion";
+import { Composition, Folder, getInputProps } from "remotion";
+import type { NewSpeakerData } from "./templates/types";
 import { loadFonts } from "./fonts";
 import { FORMATS, FormatName } from "./format";
 import { Poster, posterDefaults, posterTimeline } from "./templates/Poster";
@@ -10,7 +11,15 @@ loadFonts();
 
 const formats = Object.keys(FORMATS) as FormatName[];
 
-/** Every template in both formats: `<Template>-Story` (1080×1920) and `<Template>-Post` (1080×1350). */
+/** Featured speakers from data/sources.json, loaded by the studio/render scripts. Without them, one empty pair shows the "API content is missing" error. */
+type Featured = NewSpeakerData & { slug: string };
+const featured: { slug: string; data: NewSpeakerData | null }[] =
+  (getInputProps() as { featured?: Featured[] }).featured?.map(({ slug, ...data }) => ({ slug, data })) ?? [{ slug: "missing", data: null }];
+
+/**
+ * Every template in both formats: `<Template>-Story` (1080×1920) and `<Template>-Post` (1080×1350).
+ * Speaker has one pair per featured speaker: `Speaker-<slug>-Story` and `Speaker-<slug>-Post`.
+ */
 export const RemotionRoot: React.FC = () => (
   <>
     <Folder name="Speakers">
@@ -28,17 +37,21 @@ export const RemotionRoot: React.FC = () => (
       ))}
     </Folder>
     <Folder name="Speaker">
-      {formats.map((f) => (
-        <Composition
-          key={f}
-          id={`Speaker-${f}`}
-          component={Speaker}
-          defaultProps={speakerDefaults}
-          calculateMetadata={({ props }) => ({ durationInFrames: speakerTimeline(props).total })}
-          durationInFrames={speakerTimeline(speakerDefaults).total}
-          fps={speakerDefaults.config.video.fps}
-          {...FORMATS[f]}
-        />
+      {featured.map(({ slug, data }) => (
+        <Folder key={slug} name={slug}>
+          {formats.map((f) => (
+            <Composition
+              key={f}
+              id={`Speaker-${slug}-${f}`}
+              component={Speaker}
+              defaultProps={{ ...speakerDefaults, speakerData: data }}
+              calculateMetadata={({ props }) => ({ durationInFrames: speakerTimeline(props).total })}
+              durationInFrames={speakerTimeline(speakerDefaults).total}
+              fps={speakerDefaults.config.video.fps}
+              {...FORMATS[f]}
+            />
+          ))}
+        </Folder>
       ))}
     </Folder>
     <Folder name="Poster">

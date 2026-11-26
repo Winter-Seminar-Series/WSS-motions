@@ -4,7 +4,8 @@
  * template's title is fully on screen.
  *
  *   node scripts/render.mjs              every template, both formats
- *   node scripts/render.mjs Speaker      one template (Speakers | Speaker | Poster)
+ *   node scripts/render.mjs Speaker      one template (Speakers | Speaker | Poster); Speaker renders every featured speaker
+ *   node scripts/render.mjs Speaker-karl-friston   one featured speaker, both formats
  *   node scripts/render.mjs Poster-Post  one composition
  *
  * H.264 + AAC, yuv420p and faststart: what Instagram and Telegram take without re-encoding the picture badly.
@@ -25,20 +26,6 @@ const FORMATS = ['Story', 'Post'];
 const args = process.argv.slice(2);
 const hd = args.includes('--720p'); // 720p: 2/3 of the 1080-wide compositions, files get a -720p suffix
 const filter = args.find((a) => !a.startsWith('--'));
-const ids = Object.keys(TEMPLATES)
-  .flatMap((t) => FORMATS.map((f) => `${t}-${f}`))
-  .filter((id) => !filter || id === filter || id.startsWith(`${filter}-`));
-
-if (ids.length === 0) {
-  console.error(`No composition matches "${filter}". Templates: ${Object.keys(TEMPLATES).join(', ')}`);
-  process.exit(1);
-}
-
-for (const template of new Set(ids.map((id) => id.split('-')[0]))) {
-  const music = join(ROOT, 'public', 'music', `${template.toLowerCase()}.wav`);
-  if (!existsSync(music)) console.warn(`! public/music/${template.toLowerCase()}.wav is missing: run npm run music first`);
-}
-
 const remotion = join(ROOT, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
 let content;
 try {
@@ -47,6 +34,22 @@ try {
   console.error(`Could not load WSS API content: ${error.message}`);
   process.exit(1);
 }
+// Speaker has one pair per featured speaker (data/sources.json → featured), named Speaker-<slug>-<format>.
+const compositions = (t) => (t === 'Speaker' ? content.featured.map((f) => `Speaker-${f.slug}`) : [t]);
+const ids = Object.keys(TEMPLATES)
+  .flatMap((t) => compositions(t).flatMap((c) => FORMATS.map((f) => `${c}-${f}`)))
+  .filter((id) => !filter || id === filter || id.startsWith(`${filter}-`));
+
+if (ids.length === 0) {
+  console.error(`No composition matches "${filter}". Templates: ${Object.keys(TEMPLATES).join(', ')}; speakers: ${content.featured.map((f) => `Speaker-${f.slug}`).join(', ')}`);
+  process.exit(1);
+}
+
+for (const template of new Set(ids.map((id) => id.split('-')[0]))) {
+  const music = join(ROOT, 'public', 'music', `${template.toLowerCase()}.wav`);
+  if (!existsSync(music)) console.warn(`! public/music/${template.toLowerCase()}.wav is missing: run npm run music first`);
+}
+
 mkdirSync(join(ROOT, 'out'), { recursive: true });
 
 process.exitCode = await withRemotionInput(content, (props) => {
