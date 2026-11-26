@@ -10,7 +10,7 @@
  * H.264 + AAC, yuv420p and faststart: what Instagram and Telegram take without re-encoding the picture badly.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRemotionInput } from './remotion-input.mjs';
@@ -59,13 +59,21 @@ process.exitCode = await withRemotionInput(content, (props) => {
   for (const id of ids) {
     const name = id.toLowerCase() + (hd ? '-720p' : '');
     console.log(`\n▶ ${id}`);
+    const target = `out/${name}.mp4`;
+    const full = hd ? `out/${name}.full.tmp.mp4` : target;
+    rmSync(join(ROOT, target), { force: true }); // never leave a stale file that looks like a fresh render
     const renderStatus = run([
-      'render', id, `out/${name}.mp4`,
+      'render', id, full,
       '--codec=h264', '--crf=17', '--pixel-format=yuv420p',
       '--audio-codec=aac', '--audio-bitrate=320k',
-      ...(hd ? ['--scale=0.6667'] : []),
     ]);
     if (renderStatus !== 0) return renderStatus;
+    if (hd) {
+      // Remotion's --scale gives fractional heights (1920 * 2/3), so render full size and downscale to exactly 720 wide.
+      const scaled = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', full, '-vf', 'scale=720:-2:flags=lanczos', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', target], { cwd: ROOT, stdio: 'inherit' });
+      rmSync(join(ROOT, full), { force: true });
+      if (scaled.status !== 0) { console.error('ffmpeg could not scale the render to 720p'); return scaled.status ?? 1; }
+    }
     const coverStatus = run(['still', id, `out/${name}-cover.jpg`, `--frame=${TEMPLATES[id.split('-')[0]]}`, '--image-format=jpeg', '--jpeg-quality=92']);
     if (coverStatus !== 0) return coverStatus;
   }
