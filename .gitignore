@@ -10,3 +10,7 @@ node_modules
 presenter.svg
 poster.svg
 اطلاع رسانی.svg
+
+# Local-only: design references and skills installed from skills-lock.json
+references/
+.claude/skills/

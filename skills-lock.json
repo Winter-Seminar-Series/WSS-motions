@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "music-generator": {
+      "source": "rashee1997/music-generator",
+      "commit": "a41f137b44ff04dde7d68a13ab17f4ad5576389f",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "eef8d04b406655fcb20ff2f2460856227dbfc3788707794cc6bf209b873c4097"
+    }
+  }
+}
