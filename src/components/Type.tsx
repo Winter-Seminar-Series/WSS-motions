@@ -116,7 +116,15 @@ export const ReadAlong: React.FC<{
   return (
     <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: ink(1), ...style }}>
       {words.map((word, i) => (
-        <span key={i} style={{ opacity: interpolate(head - i, [0, FADE], [0.22, 1], clamp), color: ink(interpolate(head - i, [0, FADE], [0.6, 1], clamp)), ...(word.bold ? { fontWeight: 800 } : null) }}>
+        <span
+          key={i}
+          style={
+            // Key phrases stand out before the reading point reaches them: full strength, bolder, in the accent colour.
+            word.bold
+              ? { color: palette.terracotta, fontWeight: 800 }
+              : { opacity: interpolate(head - i, [0, FADE], [0.22, 1], clamp), color: ink(interpolate(head - i, [0, FADE], [0.6, 1], clamp)) }
+          }
+        >
           {word.text}
           {i < words.length - 1 ? " " : ""}
         </span>
