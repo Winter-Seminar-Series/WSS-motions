@@ -11,9 +11,9 @@ risers end on them and the drums stop for the closing scene. Re-run after changi
 Editorial pulse in B minor, resolving to D major on "Register now":
     intro    pads and the felt-piano motif
     reveal   a hit on the cut, half-time pulse, a bell as the speaker's name rises
-    career   the reveal's pulse with hats and the sixteenth pluck arpeggio, F#7 for one beat into About
-    about    the same bed under the read-along, driving eighth-note bass in the last bar, F#7 into the talk
-    talk     half-time groove, four-on-the-floor from bar 5, a breakdown at bar 9, back in with a drop at bar 11
+    career   the reveal's pulse with hats and the sixteenth pluck arpeggio, F#7 in the last bar into About
+    about    the same bed under the read-along, driving eighth-note bass in the last two bars, F#7 into the talk
+    talk     half-time groove, four-on-the-floor from bar 4, A major into the close
     cta      drums out, D major held to the last frame
 """
 import json
@@ -44,9 +44,9 @@ SCORE = {
     "sections": {
         "intro": [BM9, GMAJ7],
         "reveal": [GMAJ7, DMAJ, AADD9],
-        "career": [EM7, AADD9, FS7],
-        "about": [BM9, GMAJ7, EM7, AADD9, FS7],
-        "talk": [BM9, GMAJ7, DMAJ, AADD9, BM9, GMAJ7, DMAJ, AADD9, EM7, FS7, BM9, AADD9],
+        "career": [EM7, FS7],
+        "about": [BM9, GMAJ7, EM7, AADD9, BM9, GMAJ7, DMAJ, AADD9, BM9, GMAJ7, EM7, FS7],
+        "talk": [BM9, GMAJ7, DMAJ, EM7, AADD9],
         "cta": [DMAJ, GMAJ7, DMAJ],
     },
     # The closing chord, held to the last frame.
@@ -58,13 +58,13 @@ SCORE = {
         # Career and About are one rising arc: the reveal's pulse carries on under both, and About's last bar
         # switches to driving eighths into the talk.
         "career": 0.62,
-        "about": [[0, 0.62], [8, 0.8]],
-        "talk": [[0, 0.82], [4, 1.0], [8, 0.45], [10, 0.95]],
+        "about": [[0, 0.62], [10, 0.8]],
+        "talk": [[0, 0.82], [3, 1.0]],
         "cta": 0.3,
     },
     "impacts": ["reveal", "talk", "cta"],
-    # [scene, bar]: a riser, snare roll and hit inside a scene (here: back in after the talk's breakdown).
-    "drops": [["talk", 10]],
+    # [scene, bar]: a riser, snare roll and hit inside a scene. None: the talk is too short for a breakdown.
+    "drops": [],
     "motif": [2, 3, 1, 0, 1, 2],
 }
 
