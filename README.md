@@ -111,3 +111,10 @@ panel itself (`enterExit()` returns styles for exactly that).
 bells, with risers into reveals, impacts on key cuts, whooshes on the others, a bell as each card lands, sidechain
 pumping, a convolution reverb, and mastering to −15 LUFS with a −1 dBFS ceiling. It is all original synthesis: no
 samples, so nothing to license.
+
+## Editing the featured speaker
+
+`data/sources.json` → `speaker` picks the person (`eventId` + `name`) from the WSS API. Add an `edits` object to override
+anything: `role`, `organization`, `institution`, `bio`, `intro`, `photo`, `orgLogo` (URL or path under `public/`),
+`highlights`, `career` (names or `{name, logo}`) and `talk` (`title`, `date`, `start`, `end`, `mode`, `abstract`).
+Set `"manual": true` to define a speaker that is not in the API at all (name + `edits.talk.title` are required).

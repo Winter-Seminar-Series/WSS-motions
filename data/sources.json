@@ -1,10 +1,22 @@
 {
   "apiBase": "https://api.wss-sharif.com/api",
-  "speakers": { "eventId": 10 },
-  "speaker": { "eventId": 10, "name": "Alex Lamb" },
+  "speakers": {
+    "eventId": 10
+  },
+  "$speaker": "Featured speaker. Looked up by name in the API event; `edits` overrides any field (role, organization, institution, bio, intro, photo, orgLogo, highlights, career, talk{title,date,start,end,mode,abstract}). Set `manual: true` to define a speaker the API does not have.",
+  "speaker": {
+    "eventId": 11,
+    "name": "Karl Friston",
+    "edits": {}
+  },
   "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
   "careers": {
-    "Sina Asadallahi": ["Facebook", "Amazon", "Netflix", "Google"]
+    "Sina Asadallahi": [
+      "Facebook",
+      "Amazon",
+      "Netflix",
+      "Google"
+    ]
   },
   "logos": {
     "Netflix": "brand/orgs/netflix.svg"

@@ -49,10 +49,11 @@ export async function loadWssContent(sources, { signal } = {}) {
     getEvent(sources.speakers.eventId),
   ]);
   if (!archive.length) throw new Error('The selected edition has no seminar speakers');
+  const edits = sources.speaker.edits ?? {};
   const item = featured.find((s) => s.speaker.name.trim().toLowerCase() === sources.speaker.name.trim().toLowerCase());
-  if (!item) throw new Error(`No seminar by "${sources.speaker.name}" in event ${sources.speaker.eventId}`);
-  const person = toSpeaker(item.speaker);
-  const sub = item.sub_event;
+  if (!item && !sources.speaker.manual) throw new Error(`No seminar by "${sources.speaker.name}" in event ${sources.speaker.eventId} (set "manual": true to define the speaker in data/sources.json)`);
+  const person = item ? toSpeaker(item.speaker) : { id: 0, name: sources.speaker.name.trim(), role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' };
+  const sub = item?.sub_event ?? { name: '', date: '', starting_time: '00:00:00', ending_time: '00:00:00', venue: 'V', description: '' };
   const content = {
     speakersData: {
       event,
@@ -76,7 +77,52 @@ export async function loadWssContent(sources, { signal } = {}) {
     },
   };
   applyCareerOverrides(content, sources);
+  applySpeakerEdits(content, edits, sources);
   return content;
+}
+
+/**
+ * Manual edits to the featured speaker (`sources.speaker.edits`), applied over the API data, or over an empty
+ * speaker when `manual` is set. Every field is optional. Text: role, organization, institution, bio, intro.
+ * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo}).
+ * Talk: edits.talk = { title, date, start, end, mode, abstract }.
+ */
+function applySpeakerEdits(content, edits, { logos = {} }) {
+  const { speaker, talk } = content.speakerData;
+  const lower = (s) => s.trim().toLowerCase();
+  const localLogos = new Map(Object.entries(logos).map(([n, path]) => [lower(n), path]));
+  const known = new Map();
+  for (const o of [{ name: speaker.institution, logo: speaker.orgLogo }, ...speaker.career]) if (o.name && o.logo) known.set(lower(o.name), o.logo);
+  const media = (value) => {
+    if (value == null || value === '') return null;
+    if (typeof value !== 'string') throw new Error('Invalid media value in speaker edits');
+    return /^https?:\/\//.test(value) ? mediaUrl(value) : value;
+  };
+  for (const key of ['role', 'organization', 'institution', 'bio', 'intro']) {
+    if (edits[key] == null) continue;
+    if (typeof edits[key] !== 'string') throw new Error(`Invalid speaker edit: ${key}`);
+    speaker[key] = edits[key].trim();
+  }
+  if (edits.bio != null && edits.intro == null) speaker.intro = (speaker.bio.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).slice(0, 2).map((s) => s.trim()).join(' ');
+  for (const key of ['photo', 'orgLogo']) if (edits[key] !== undefined) speaker[key] = media(edits[key]);
+  if (edits.highlights != null) {
+    if (!Array.isArray(edits.highlights)) throw new Error('Invalid speaker edit: highlights');
+    speaker.highlights = edits.highlights;
+  }
+  if (edits.career != null) {
+    if (!Array.isArray(edits.career)) throw new Error('Invalid speaker edit: career');
+    speaker.career = edits.career.map((o) => {
+      const name = (typeof o === 'string' ? o : o?.name)?.trim();
+      if (!name) throw new Error('Invalid career entry in speaker edits');
+      const own = typeof o === 'object' ? media(o.logo) : null;
+      return { name, logo: own ?? known.get(lower(name)) ?? localLogos.get(lower(name)) ?? null };
+    });
+  }
+  for (const [key, value] of Object.entries(edits.talk ?? {})) {
+    if (!['title', 'date', 'start', 'end', 'mode', 'abstract'].includes(key)) throw new Error(`Unknown talk edit: ${key}`);
+    talk[key] = String(value).trim();
+  }
+  if (!speaker.name || !talk.title) throw new Error('Speaker needs a name and a talk title (edits.talk.title)');
 }
 
 /**

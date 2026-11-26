@@ -133,7 +133,7 @@ export const Portrait: React.FC<{ src: string | null; name: string; size: number
     }}
   >
     {src ? (
-      <Img src={src} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }} />
+      <Img src={/^https?:/.test(src) ? src : staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }} />
     ) : (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: fonts.sans, fontWeight: 800, fontSize: size * 0.32, color: palette.cream }}>
         {initials(name)}
