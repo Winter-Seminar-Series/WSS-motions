@@ -161,6 +161,9 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
   const { speaker } = data;
   const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
   const photo = L.pick(176, 164);
+  // A long bio shrinks to fill the room left under the header (about 868px wide, 820px / 660px tall); a short one
+  // keeps the full size.
+  const bioSize = Math.min(L.pick(42, 38), Math.sqrt((868 * L.pick(820, 660)) / (speaker.intro.length * 0.68)));
   return (
     <Column L={L} justify="center">
       <PresenterTab text={scene.kicker ?? "About"} style={motion} />
@@ -173,7 +176,7 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
           </div>
         </div>
         <PresenterRule grow={ramp(frame, 12, 26)} />
-        <ReadAlong text={speaker.intro} frame={frame} start={16} length={frames - 16 - 45} ink={maroon} style={{ fontSize: L.pick(42, 38), lineHeight: 1.32, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
+        <ReadAlong text={speaker.intro} frame={frame} start={16} length={frames - 16 - 45} ink={maroon} style={{ fontSize: bioSize, lineHeight: 1.3, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
         {speaker.highlights.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: L.pick(26, 20) }}>
             {speaker.highlights.map((h, i) => (
@@ -263,7 +266,6 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
   const photo = L.pick(96, 80);
   const meta: { icon: IconName; text: string }[] = [
     { icon: "calendar", text: formatDate(talk.date) },
-    { icon: "clock", text: `${talk.start}–${talk.end} Tehran` },
     { icon: talk.mode === "Online" ? "screen" : "pin", text: talk.mode },
   ];
   return (

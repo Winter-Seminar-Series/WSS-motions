@@ -6,7 +6,7 @@
     { "type": "intro", "duration": 4.375, "kicker": "11th WSS · Speaker announcement", "title": ["Meet our", "next speaker"] },
     { "type": "reveal", "duration": 6.25, "kicker": "Featured speaker" },
     { "type": "career", "duration": 5.625, "kicker": "Career path", "max": 5 },
-    { "type": "about", "duration": 12.5, "kicker": "About" },
+    { "type": "about", "duration": 25, "kicker": "About" },
     { "type": "talk", "duration": 28.125, "kicker": "The talk", "format": "Seminar" },
     { "type": "cta", "duration": 6.25, "kicker": "Join us at the 11th WSS", "title": ["Register now"] }
   ]

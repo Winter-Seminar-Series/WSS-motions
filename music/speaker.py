@@ -58,7 +58,7 @@ SCORE = {
         # Career and About are one rising arc: the reveal's pulse carries on under both, and About's last bar
         # switches to driving eighths into the talk.
         "career": 0.62,
-        "about": [[0, 0.62], [4, 0.8]],
+        "about": [[0, 0.62], [8, 0.8]],
         "talk": [[0, 0.82], [4, 1.0], [8, 0.45], [10, 0.95]],
         "cta": 0.3,
     },
