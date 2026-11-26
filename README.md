@@ -34,6 +34,11 @@ npm run typecheck
 npm test                  # API and animation regression checks; no external network needed
 ```
 
+Rendering is multicore by default: `remotion.config.ts` starts one render worker per logical CPU, capped at 8 (Remotion's own
+default is about half of them). Each worker is a headless Chrome tab, so on machines with little memory lower the
+`Config.setConcurrency(...)` value in `remotion.config.ts`. `--concurrency=<n>` overrides it for direct `remotion`
+CLI runs; `scripts/render.mjs` does not forward flags.
+
 Output videos and covers go into `out/`. On macOS, `remotion.config.ts` uses installed Google Chrome when
 available; elsewhere Remotion uses its default browser. Direct Remotion CLI commands require API props;
 use the npm scripts to load them automatically.
