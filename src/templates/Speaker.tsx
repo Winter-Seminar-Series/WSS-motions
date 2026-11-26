@@ -32,11 +32,14 @@ export interface SpeakerConfig {
 export type SpeakerProps = {
   config: SpeakerConfig;
   speakerData: NewSpeakerData | null;
+  /** Soundtrack under public/: music/speaker.wav, or music/speaker-<slug>.wav for a speaker with their own timing. */
+  music: string;
 };
 
 export const speakerDefaults: SpeakerProps = {
   config: defaultConfig as SpeakerConfig,
   speakerData: null,
+  music: "music/speaker.wav",
 };
 
 export const speakerTimeline = ({ config }: SpeakerProps) => buildTimeline(config.scenes, config.video.fps);
@@ -59,7 +62,7 @@ export const Speaker: React.FC<SpeakerProps> = (props) => {
       stillBackground
       // The frosted panels do the blurring; the art behind stays nearly sharp.
       backgroundBlurScale={0.1}
-      music="music/speaker.wav"
+      music={props.music}
       looks={(s) => (s.type === "intro" ? LOOKS.hero : s.type === "cta" ? LOOKS.close : { ...LOOKS.glass, dim: 0.18 })}
       render={(scene, frames) => {
         switch (scene.type) {
@@ -216,7 +219,7 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
           const grow = clamp01(line * (steps.length - 1) - i);
           return (
             <div
-              key={step.name}
+              key={i}
               style={{
                 position: "absolute",
                 left: pad + tile / 2 - 1.5,
@@ -235,7 +238,7 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
           const now = current(step.name);
           const p = land(frame, 10 + i * 7, 140);
           return (
-            <div key={step.name} style={{ ...presenterGlass, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
+            <div key={i} style={{ ...presenterGlass, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
               <LogoTile src={step.logo} name={step.name} size={tile} style={{ zIndex: 3, borderRadius: 15, boxShadow: "none", background: palette.cream, transform: `scale(${mix(p, 0.85, 1)})` }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ ...presenterTitle, fontSize: L.pick(38, 32), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>

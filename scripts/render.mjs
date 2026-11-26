@@ -45,9 +45,13 @@ if (ids.length === 0) {
   process.exit(1);
 }
 
-for (const template of new Set(ids.map((id) => id.split('-')[0]))) {
-  const music = join(ROOT, 'public', 'music', `${template.toLowerCase()}.wav`);
-  if (!existsSync(music)) console.warn(`! public/music/${template.toLowerCase()}.wav is missing: run npm run music first`);
+// Speakers with their own durations have their own soundtrack (music/speaker.py).
+const trackOf = (id) => {
+  const f = id.startsWith('Speaker-') && content.featured.find((s) => id.startsWith(`Speaker-${s.slug}-`));
+  return f?.durations ? `speaker-${f.slug}` : id.split('-')[0].toLowerCase();
+};
+for (const track of new Set(ids.map(trackOf))) {
+  if (!existsSync(join(ROOT, 'public', 'music', `${track}.wav`))) console.warn(`! public/music/${track}.wav is missing: run npm run music first`);
 }
 
 mkdirSync(join(ROOT, 'out'), { recursive: true });

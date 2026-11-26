@@ -6,7 +6,11 @@ Kept apart from music/compose.py (Speakers and Poster) so the two can change wit
 data/templates/speaker.json and rebuilds the same scene timeline as src/timeline.ts, so chords change on the cuts,
 risers end on them and the drums stop for the closing scene. Re-run after changing durations or scenes.
 
-    python3 music/speaker.py   ->  public/music/speaker.wav
+    python3 music/speaker.py   ->  public/music/speaker.wav, plus public/music/speaker-<slug>.wav for every featured
+                                   speaker in data/sources.json with their own `durations`
+
+With `durations`, a retimed scene shorter than its progression still ends on the progression's last chord (the dominant into the next cut),
+and an energy step past a short scene's end moves to its last bar, so a shorter timeline keeps the same shape.
 
 Editorial pulse in B minor, resolving to D major on "Register now":
     intro    pads and the felt-piano motif
@@ -19,6 +23,8 @@ Editorial pulse in B minor, resolving to D major on "Register now":
 import json
 import math
 import os
+import re
+import unicodedata
 
 import numpy as np
 from scipy.io import wavfile
@@ -76,12 +82,12 @@ def js_round(x):
     return math.floor(x + 0.5)
 
 
-def timeline(score):
+def timeline(score, durations=None):
     cfg = json.load(open(os.path.join(ROOT, score["config"]), encoding="utf-8"))
     fps = cfg["video"]["fps"]
     cuts, t = [], 0.0
     for s in cfg["scenes"]:
-        d = js_round(s.get("duration", 3) * fps) / fps
+        d = js_round((durations or {}).get(s["type"], s.get("duration", 3)) * fps) / fps
         cuts.append({"type": s["type"], "start": t, "end": t + d})
         t += d
     return cfg, cuts, t
@@ -370,8 +376,8 @@ def master(x, target=-15.0, ceiling_db=-1.0):
 # ---------------------------------------------------------------------------------------------------------------
 # Arrangement
 # ---------------------------------------------------------------------------------------------------------------
-def compose(score=SCORE, name="speaker"):
-    cfg, cuts, total = timeline(score)
+def compose(score=SCORE, name="speaker", durations=None):
+    cfg, cuts, total = timeline(score, durations)
     fps = cfg["video"]["fps"]
     beat = 60 / cfg["video"]["bpm"]
     bar = beat * 4
@@ -393,13 +399,20 @@ def compose(score=SCORE, name="speaker"):
         spec = score["energy"].get(cut_at(t)["type"], 0.6)
         if not isinstance(spec, list):
             return spec
+        c = cut_at(t)
+        last = math.ceil((c["end"] - c["start"]) / bar - 1e-6) - 1
+        spec = [(min(b, last), v) for b, v in spec]
         at = into_scene(t) / bar + 1e-6
         return [v for b, v in spec if at >= b][-1] if at >= spec[0][0] else spec[0][1]
 
     def chord_at(t):
         """(voicing, bass root) sounding at t; each scene's progression restarts on its cut."""
-        prog = sections[cut_at(t)["type"]]
-        return prog[int(into_scene(t) / bar + 1e-6) % len(prog)]
+        c = cut_at(t)
+        prog = sections[c["type"]]
+        k = int(into_scene(t) / bar + 1e-6)
+        if durations and c["type"] in durations and k == math.ceil((c["end"] - c["start"]) / bar - 1e-6) - 1 and k < len(prog) - 1:
+            return prog[-1]
+        return prog[k % len(prog)]
 
     changes = [c["start"] + k * bar for c in cuts for k in range(math.ceil((c["end"] - c["start"]) / bar - 1e-6))]
     final = cuts[-1]["start"]
@@ -535,3 +548,8 @@ def compose(score=SCORE, name="speaker"):
 
 if __name__ == "__main__":
     compose()
+    sources = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+    for pick in sources.get("featured", []):
+        if pick.get("durations"):
+            slug = re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", pick["name"]).encode("ascii", "ignore").decode().lower()))
+            compose(name=f"speaker-{slug}", durations=pick["durations"])

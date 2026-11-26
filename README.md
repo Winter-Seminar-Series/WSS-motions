@@ -129,7 +129,7 @@ samples, so nothing to license.
 
 `data/sources.json` → `featured` is a list. Each entry picks a person (`eventId` + `name`) from the WSS API and gets its
 own folder under Speaker in Studio, named after the person (`Karl Friston` → `karl-friston`). Each folder holds a Story
-and a Post composition. All speakers share the 60-second Speaker timeline and soundtrack. Add an `edits` object to an entry to override
+and a Post composition. Speakers share the 60-second Speaker timeline and `speaker.wav`, unless an entry sets `durations` (seconds by scene type, multiples of 0.625). Then that speaker gets their own timing and `public/music/speaker-<slug>.wav`, which `npm run music:speaker` generates. Add an `edits` object to an entry to override
 anything: `role`, `organization`, `institution`, `bio`, `intro`, `photo`, `orgLogo` (URL or path under `public/`),
 `highlights`, `career` (names or `{name, logo}`) and `talk` (`title`, `date`, `start`, `end`, `mode`, `abstract`).
 Set `"manual": true` to define a speaker that is not in the API at all (name + `edits.talk.title` are required).

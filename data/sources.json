@@ -3,7 +3,7 @@
   "speakers": {
     "eventId": 10
   },
-  "$featured": "Featured speakers, one Speaker video pair (Story + Post) each, in this order. Each is looked up by name in the API event; `edits` overrides any field (role, organization, institution, bio, intro, photo, orgLogo, highlights, career, talk{title,date,start,end,mode,abstract}). Set `manual: true` to define a speaker the API does not have.",
+  "$featured": "Featured speakers, one Speaker video pair (Story + Post) each, in this order. `durations` (seconds by scene type, multiples of 0.625) gives a speaker their own timing and soundtrack. Each is looked up by name in the API event; `edits` overrides any field (role, organization, institution, bio, intro, photo, orgLogo, highlights, career, talk{title,date,start,end,mode,abstract}). Set `manual: true` to define a speaker the API does not have.",
   "featured": [
     {
     "eventId": 11,
@@ -36,6 +36,21 @@
         "abstract": "How can we understand ourselves as sentient creatures, and what principles underwrite sentient behaviour? This talk uses the **free energy principle** to give an account in terms of **active inference**. First, we look at sentience from the point of view of physics: any self-organizing system that distinguishes itself from its world must have internal states that appear to infer, and act on, their environment to preserve their integrity. This leads to a **Bayesian mechanics**, summarized as **self-evidencing**. In the second half, we unpack these ideas using simulations of Bayesian belief updating in the brain, and relate them to **predictive processing** and affordances."
       }
     }
+    },
+    {
+      "eventId": 11,
+      "name": "Behrooz Nobakht",
+      "edits": {
+        "role": "Staff Engineer · Distributed Systems Architect",
+        "career": [
+          { "name": "Atlassian", "role": "Staff Engineer" },
+          { "name": "Leiden University", "role": "PhD in Computer Science" },
+          { "name": "Leiden University", "role": "MSc in Computer Science" },
+          { "name": "ICF", "role": "Certified Coach" }
+        ]
+      },
+      "$durations": "Short bio and abstract: About cut to 4 bars, Talk cut to 3 bars so the abstract reveals at average reading speed (about 4 words/s), Register now held a beat longer, 37.5s in all. Run `npm run music:speaker` after changing.",
+      "durations": { "about": 10, "talk": 7.5, "cta": 5.625 }
     }
   ],
   "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",

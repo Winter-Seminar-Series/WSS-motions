@@ -63,10 +63,16 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
     if (!slug) throw new Error(`Cannot make a composition ID from "${pick.name}"`);
     if (slugs.has(slug)) throw new Error(`Featured speaker listed twice: ${pick.name}`);
     slugs.add(slug);
+    const durations = pick.durations ?? null;
+    if (durations != null && (typeof durations !== 'object' || Array.isArray(durations) ||
+        Object.entries(durations).some(([k, v]) => !['intro', 'reveal', 'career', 'about', 'talk', 'cta'].includes(k) || !(typeof v === 'number' && v > 0)))) {
+      throw new Error(`Invalid durations for ${pick.name}: seconds by scene type (intro, reveal, career, about, talk, cta)`);
+    }
     const person = item ? toSpeaker(item.speaker) : { id: 0, name: pick.name.trim(), role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' };
     const sub = item?.sub_event ?? { name: '', date: '', starting_time: '00:00:00', ending_time: '00:00:00', venue: 'V', description: '' };
     return {
       slug,
+      durations,
       speaker: {
         ...person,
         intro: (person.bio.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).slice(0, 2).map((s) => s.trim()).join(' '),
