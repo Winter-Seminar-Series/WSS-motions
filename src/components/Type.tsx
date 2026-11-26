@@ -99,7 +99,16 @@ export const ReadAlong: React.FC<{
   ink?: (alpha: number) => string;
   style?: React.CSSProperties;
 }> = ({ text, frame, start, length, ink = cream, style }) => {
-  const words = text.split(" ");
+  // **key phrase** renders bolder; the markers never show.
+  let bold = false;
+  const words = text.split(" ").map((raw) => {
+    const opens = raw.startsWith("**");
+    const closes = raw.lastIndexOf("**") > (opens ? 0 : -1); // a closing marker, maybe followed by punctuation
+    if (opens) bold = true;
+    const word = { text: raw.replace(/\*\*/g, ""), bold };
+    if (closes) bold = false;
+    return word;
+  });
   // A word reaches full strength once the reading point is FADE words past it: run on past the end so the last
   // words finish too.
   const FADE = 2.5;
@@ -107,8 +116,8 @@ export const ReadAlong: React.FC<{
   return (
     <p style={{ margin: 0, fontFamily: fonts.sans, fontWeight: 600, color: ink(1), ...style }}>
       {words.map((word, i) => (
-        <span key={i} style={{ opacity: interpolate(head - i, [0, FADE], [0.22, 1], clamp), color: ink(interpolate(head - i, [0, FADE], [0.6, 1], clamp)) }}>
-          {word}
+        <span key={i} style={{ opacity: interpolate(head - i, [0, FADE], [0.22, 1], clamp), color: ink(interpolate(head - i, [0, FADE], [0.6, 1], clamp)), ...(word.bold ? { fontWeight: 800 } : null) }}>
+          {word.text}
           {i < words.length - 1 ? " " : ""}
         </span>
       ))}

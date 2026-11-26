@@ -32,7 +32,7 @@
         }
       ],
       "talk": {
-        "abstract": "How can we understand ourselves as sentient creatures, and what principles underwrite sentient behaviour? This talk uses the free energy principle to give an account in terms of active inference. First, we look at sentience from the point of view of physics: any self-organizing system that distinguishes itself from its world must have internal states that appear to infer, and act on, their environment to preserve their integrity. This leads to a Bayesian mechanics, summarized as self-evidencing. In the second half, we unpack these ideas using simulations of Bayesian belief updating in the brain, and relate them to predictive processing and affordances."
+        "abstract": "How can we understand ourselves as sentient creatures, and what principles underwrite sentient behaviour? This talk uses the **free energy principle** to give an account in terms of **active inference**. First, we look at sentience from the point of view of physics: any self-organizing system that distinguishes itself from its world must have internal states that appear to infer, and act on, their environment to preserve their integrity. This leads to a **Bayesian mechanics**, summarized as **self-evidencing**. In the second half, we unpack these ideas using simulations of Bayesian belief updating in the brain, and relate them to **predictive processing** and affordances."
       }
     }
   },
