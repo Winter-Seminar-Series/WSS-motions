@@ -7,7 +7,34 @@
   "speaker": {
     "eventId": 11,
     "name": "Karl Friston",
-    "edits": {}
+    "edits": {
+      "intro": "Karl Friston is a theoretical neuroscientist and authority on brain imaging. He invented statistical parametric mapping, voxel-based morphometry and dynamic causal modelling.",
+      "career": [
+        {
+          "name": "University College London",
+          "role": "Professor of Imaging Neuroscience"
+        },
+        {
+          "name": "Royal Society",
+          "role": "Fellow, 2006"
+        },
+        {
+          "name": "Academy of Medical Sciences",
+          "role": "Fellow, 1999"
+        },
+        {
+          "name": "Organization for Human Brain Mapping (OHBM)",
+          "role": "President, 2000"
+        },
+        {
+          "name": "European Molecular Biology Organization (EMBO)",
+          "role": "Member, 2014"
+        }
+      ],
+      "talk": {
+        "abstract": "How can we understand ourselves as sentient creatures, and what principles underwrite sentient behaviour? This talk uses the free energy principle to give an account in terms of active inference. First, we look at sentience from the point of view of physics: any self-organizing system that distinguishes itself from its world must have internal states that appear to infer, and act on, their environment to preserve their integrity. This leads to a Bayesian mechanics, summarized as self-evidencing. In the second half, we unpack these ideas using simulations of Bayesian belief updating in the brain, and relate them to predictive processing and affordances."
+      }
+    }
   },
   "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
   "careers": {

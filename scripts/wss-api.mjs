@@ -116,7 +116,7 @@ function applyCareerRoles(content, roles) {
 /**
  * Manual edits to the featured speaker (`sources.speaker.edits`), applied over the API data, or over an empty
  * speaker when `manual` is set. Every field is optional. Text: role, organization, institution, bio, intro.
- * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo}).
+ * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo, role}).
  * Talk: edits.talk = { title, date, start, end, mode, abstract }.
  */
 function applySpeakerEdits(content, edits, { logos = {} }) {
@@ -147,7 +147,8 @@ function applySpeakerEdits(content, edits, { logos = {} }) {
       const name = (typeof o === 'string' ? o : o?.name)?.trim();
       if (!name) throw new Error('Invalid career entry in speaker edits');
       const own = typeof o === 'object' ? media(o.logo) : null;
-      return { name, logo: own ?? known.get(lower(name)) ?? localLogos.get(lower(name)) ?? null };
+      const role = typeof o === 'object' && typeof o.role === 'string' && o.role.trim() ? { role: o.role.trim() } : {};
+      return { name, logo: own ?? known.get(lower(name)) ?? localLogos.get(lower(name)) ?? null, ...role };
     });
   }
   for (const [key, value] of Object.entries(edits.talk ?? {})) {
