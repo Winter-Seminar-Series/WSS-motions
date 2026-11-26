@@ -6,11 +6,12 @@ Each score reads its template's JSON (and, for the speakers template, the speake
 timeline as src/timeline.ts, so risers end on cuts, impacts land on reveals and the drums stop for the closing
 scene. Re-run after changing durations, scenes or the number of speakers.
 
-    python3 music/compose.py all | speakers | speaker | poster   ->  public/music/<name>.wav
+    python3 music/compose.py all | speakers | poster   ->  public/music/<name>.wav
 
-Three characters over one engine:
+The Speaker template has its own score and engine in music/speaker.py.
+
+Two characters over one engine:
     speakers  warm four-on-the-floor drive, G major (vi-IV-I-V)
-    speaker   cinematic half-time, D minor, a big hit on the photo reveal
     poster    bright and bouncy, A major, the drop on the prize reveal
 """
 import json
@@ -37,16 +38,6 @@ SCORES = {
         "energy": {"intro": 0.3, "pages": 0.9, "panels": 0.75, "institutions": 1.0, "outro": 0.3},
         "impacts": ["pages", "outro"],
         "motif": [0, 2, 3, 2, 1, 2],
-    },
-    "speaker": {
-        "config": "data/templates/speaker.json",
-        "style": "cinematic",
-        # Dm – Bb – F – C
-        "chords": [[50, 53, 57, 62], [46, 53, 58, 62], [48, 53, 57, 60], [48, 52, 55, 60]],
-        "roots": [38, 34, 41, 36],
-        "energy": {"intro": 0.25, "reveal": 0.62, "about": 0.6, "career": 0.85, "talk": 0.95, "cta": 0.3},
-        "impacts": ["reveal", "career", "cta"],
-        "motif": [3, 2, 0, 1, 2, 1],
     },
     "poster": {
         "config": "data/templates/poster.json",

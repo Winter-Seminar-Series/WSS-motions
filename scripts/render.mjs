@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { withRemotionInput } from './remotion-input.mjs';
 import { loadWssContent } from './wss-api.mjs';
 import sources from '../data/sources.json' with { type: 'json' };
+import roles from '../data/roles.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES = { Speakers: 105, Speaker: 100, Poster: 105 }; // cover frame of each
@@ -39,7 +40,7 @@ for (const template of new Set(ids.map((id) => id.split('-')[0]))) {
 const remotion = join(ROOT, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
 let content;
 try {
-  content = await loadWssContent(sources);
+  content = await loadWssContent(sources, { roles });
 } catch (error) {
   console.error(`Could not load WSS API content: ${error.message}`);
   process.exit(1);

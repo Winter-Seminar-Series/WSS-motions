@@ -2,16 +2,17 @@ import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import defaultConfig from "../../data/templates/speaker.json";
 import edition from "../../data/edition.json";
-import { clamp, easeInOut, enterExit, exitOut, mix, pop, ramp } from "../anim";
-import { LogoTile, Pill, Portrait } from "../components/Brand";
-import { Glass } from "../components/Glass";
-import { Icon } from "../components/Icons";
+import { clamp, easeInOut, enterExit, exitOut, land, mix, ramp } from "../anim";
+import { PresenterFrame, PresenterTab, presenterChip, presenterColors, presenterGlass, presenterInk, presenterInset, PresenterRule, presenterTheme, presenterTitle } from "../brand/presentations";
+import { LogoTile } from "../components/Brand";
+import { Icon, IconName } from "../components/Icons";
 import { LOOKS, Shell } from "../components/Shell";
-import { Kicker, ReadAlong, Rise, Title } from "../components/Type";
+import { SpeakerIdentity } from "../components/SpeakerIdentity";
+import { ReadAlong, Rise, Title } from "../components/Type";
 import { Frame, useFrameLayout } from "../format";
-import { cream, fonts, kickerStyle, palette } from "../theme";
+import { cream, fonts, maroon, palette } from "../theme";
 import { buildTimeline } from "../timeline";
-import type { NewSpeakerData } from "./types";
+import type { NewSpeakerData, SpeakerSummary } from "./types";
 
 interface Scene {
   type: "intro" | "reveal" | "about" | "career" | "talk" | "cta";
@@ -24,6 +25,7 @@ interface Scene {
 
 export interface SpeakerConfig {
   video: { fps: number; bpm: number };
+  backgroundOverlayOpacity?: number;
   scenes: Scene[];
 }
 
@@ -39,30 +41,32 @@ export const speakerDefaults: SpeakerProps = {
 
 export const speakerTimeline = ({ config }: SpeakerProps) => buildTimeline(config.scenes, config.video.fps);
 
-const LOOK_BY_SCENE: Record<Scene["type"], keyof typeof LOOKS> = {
-  intro: "hero",
-  reveal: "focus",
-  about: "glass",
-  career: "glass",
-  talk: "glass",
-  cta: "close",
-};
-
+/**
+ * Styled like the Speakers recap: Raleway, the presenter keyline frame and masthead, a still background, and
+ * milky presenter panels with maroon type behind diamond-ruled section headings.
+ */
 export const Speaker: React.FC<SpeakerProps> = (props) => {
-  const { speakerData: data } = props;
+  const { config, speakerData: data } = props;
   if (!data) throw new Error('WSS API content is missing. Start Studio with npm run studio or render with npm run render.');
+  const timeline = speakerTimeline(props);
   return (
     <Shell
-      timeline={speakerTimeline(props)}
+      timeline={timeline}
       label="New speaker"
+      blurredBackgroundOverlayOpacity={config.backgroundOverlayOpacity}
+      style={presenterTheme}
+      brandFrame={<PresenterFrame edition={edition.number} website={edition.website} sponsorsFrom={timeline.slots.find((slot) => slot.scene.type === "cta")?.from} />}
+      stillBackground
+      // The frosted panels do the blurring; the art behind stays nearly sharp.
+      backgroundBlurScale={0.1}
       music="music/speaker.wav"
-      looks={(s) => LOOKS[LOOK_BY_SCENE[s.type]]}
+      looks={(s) => (s.type === "intro" ? LOOKS.hero : s.type === "cta" ? LOOKS.close : { ...LOOKS.glass, dim: 0.18 })}
       render={(scene, frames) => {
         switch (scene.type) {
           case "intro":
             return <Intro scene={scene} frames={frames} />;
           case "reveal":
-            return <Reveal frames={frames} data={data} />;
+            return <Reveal scene={scene} frames={frames} data={data} />;
           case "about":
             return <About scene={scene} frames={frames} data={data} />;
           case "career":
@@ -77,148 +81,167 @@ export const Speaker: React.FC<SpeakerProps> = (props) => {
   );
 };
 
-const Column: React.FC<{ L: Frame; children: React.ReactNode; justify?: React.CSSProperties["justifyContent"]; gap?: number; align?: React.CSSProperties["alignItems"] }> = ({
+const Column: React.FC<{ L: Frame; children: React.ReactNode; justify?: React.CSSProperties["justifyContent"]; gap?: number }> = ({
   L,
   children,
   justify = "flex-start",
   gap = 0,
-  align,
 }) => (
-  <div style={{ position: "absolute", left: L.side, right: L.side, top: L.top, bottom: L.height - L.bottom, display: "flex", flexDirection: "column", justifyContent: justify, alignItems: align, gap }}>
+  <div style={{ position: "absolute", left: L.side, right: L.side, top: L.top, bottom: L.height - L.bottom, display: "flex", flexDirection: "column", justifyContent: justify, gap }}>
     {children}
   </div>
 );
 
-const firstName = (name: string) => name.split(" ")[0];
+/**
+ * The details box of the speaker SVG, in proportion to its type size (16.7px there): one icon-led line per fact on a
+ * 1.78× pitch, Raleway Medium in dark slate (Regular in the SVG; Medium reads like its PNG at video size), icons at 1.05× in maroon with a heavier stroke (terracotta at 0.86× in the SVG, too faint on the box) with a 0.66× gap, 0.57× side padding and a
+ * 0.95× corner radius. A highlighted line is SemiBold maroon.
+ */
+const Details: React.FC<{ rows: { icon: IconName; text: string; strong?: boolean }[]; size: number; center?: boolean; style?: React.CSSProperties }> = ({ rows, size, center, style }) => (
+  <div style={{ ...presenterInset, borderRadius: size * 0.95, padding: `${size * 0.15}px ${size * 0.57}px`, fontFamily: fonts.sans, fontWeight: 500, fontSize: size, color: presenterInk.text, lineHeight: 1.18, ...style }}>
+    {rows.map((row) => (
+      <div key={row.text} style={{ display: "flex", alignItems: "center", justifyContent: center ? "center" : undefined, gap: size * 0.66, minHeight: size * 1.78, ...(row.strong ? { fontWeight: 600, color: presenterColors.maroon } : {}) }}>
+        <Icon name={row.icon} size={size * 1.05} color={presenterColors.maroon} stroke={2.3} style={{ flexShrink: 0 }} /> <span>{row.text}</span>
+      </div>
+    ))}
+  </div>
+);
+
+
+const roleRows = (speaker: SpeakerSummary) => [
+  { icon: "spark" as const, text: speaker.role },
+  { icon: "building" as const, text: speaker.organization || speaker.institution },
+];
 
 const Intro: React.FC<{ scene: Scene; frames: number }> = ({ scene, frames }) => {
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   return (
-    <Column L={L} justify="flex-end" gap={L.pick(30, 24)}>
-      <Kicker text={scene.kicker ?? ""} frame={frame} delay={14} duration={frames} />
-      <Title lines={scene.title ?? []} frame={frame} delay={20} size={L.pick(150, 128)} duration={frames} accent={1} />
-      <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(36, 32), color: cream(0.85) }}>
-        <Rise text={`${edition.number} ${edition.name}`} frame={frame} delay={36} stagger={2} duration={frames} />
+    // On a post the content area ends just above the website line; lift the text clear of it, as the closing panel does.
+    <Column L={L} justify="flex-end" gap={L.pick(27, 22)}>
+      <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.12em", ...enterExit(frame, frames, { delay: 14, distance: 24 }) }}>{scene.kicker}</div>
+      <Title lines={scene.title ?? []} frame={frame} delay={20} size={L.pick(146, 120)} duration={frames} accent={1} />
+      <div style={{ fontFamily: fonts.sans, fontSize: L.pick(36, 31), fontWeight: 650, color: cream(0.92), textShadow: `0 2px 10px ${palette.maroon}`, marginBottom: L.pick(0, 50) }}>
+        <div><Rise text={`${edition.number} ${edition.name}`} frame={frame} delay={38} stagger={2} duration={frames} /></div>
+        <div><Rise text={edition.university} frame={frame} delay={44} stagger={2} duration={frames} /></div>
       </div>
     </Column>
   );
 };
 
-/** The face, the name, the organization. */
-const Reveal: React.FC<{ frames: number; data: NewSpeakerData }> = ({ frames, data }) => {
+/** The face, the name, the organization, on one presenter card. */
+const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({ scene, frames, data }) => {
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const { speaker } = data;
-  const size = L.pick(600, 430);
-  const pad = L.pick(20, 16);
-  const frameIn = pop(frame, 0, 16, 90);
-  const wipe = ramp(frame, 4, 34, easeInOut);
-  const out = exitOut(frame, frames, 10);
-  const outline = ramp(frame, 10, 40);
-  const box = size + pad * 2;
-  const perimeter = 4 * (box - 2 * 64) + 2 * Math.PI * 64;
+  const size = L.pick(420, 476);
+  const wipe = ramp(frame, 6, 34, easeInOut);
+  const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
+  const inner = ramp(frame, 22, 26);
   return (
-    <Column L={L} align="center" gap={L.pick(44, 30)} justify="center">
-      <div style={{ position: "relative", transform: `translateY(${mix(frameIn, 80, 0) + mix(out, -40, 0)}px) scale(${mix(frameIn, 0.9, 1)})` }}>
-        <Glass radius={64} sheen={ramp(frame, 30, 40)} style={{ padding: pad, opacity: Math.min(1, frameIn * 1.5) * out }}>
-          <div style={{ clipPath: `inset(${(1 - wipe) * 100}% 0 0 0 round 48px)` }}>
-            <Portrait src={speaker.photo} name={speaker.name} size={size} radius={48} zoom={mix(ramp(frame, 0, frames), 1.18, 1.03)} style={{ boxShadow: "none" }} />
-          </div>
-        </Glass>
-        <svg width={box + 16} height={box + 16} style={{ position: "absolute", left: -8, top: -8, overflow: "visible", opacity: out }}>
-          <defs>
-            <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={palette.cream} />
-              <stop offset="0.5" stopColor={palette.terracotta} />
-              <stop offset="1" stopColor={palette.ice} />
-            </linearGradient>
-          </defs>
-          <rect x={2} y={2} width={box + 12} height={box + 12} rx={70} fill="none" stroke="url(#rim)" strokeWidth={3} strokeDasharray={perimeter} strokeDashoffset={perimeter * (1 - outline)} />
-        </svg>
-      </div>
-      <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: L.pick(18, 12) }}>
-        <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(100, 84) * (speaker.name.length > 18 ? 0.82 : 1), letterSpacing: "-0.035em", lineHeight: 1, color: palette.cream, filter: "drop-shadow(0 6px 26px rgba(30,8,5,0.5))" }}>
-          <Rise text={speaker.name} frame={frame} delay={22} stagger={5} duration={frames} />
+    <Column L={L} justify="center">
+      <PresenterTab text={scene.kicker ?? "Featured speaker"} style={motion} />
+      <div style={{ ...presenterGlass, padding: L.pick(36, 34), display: "flex", flexDirection: "column", alignItems: "center", gap: L.pick(26, 20), ...motion }}>
+        <div style={{ clipPath: `inset(${(1 - wipe) * 100}% 0 0 0 round 24px)` }}>
+          <SpeakerIdentity speaker={speaker} size={size} width={L.pick(size, Math.round(size * 0.84))} zoom={mix(ramp(frame, 0, frames), 1.16, 1.02)} />
         </div>
-        <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(34, 30), color: cream(0.82), opacity: ramp(frame, 34, 20) * out }}>{speaker.role}</div>
-        <Glass radius={999} strength={0.9} style={{ display: "flex", alignItems: "center", gap: 16, padding: "10px 28px 10px 10px", marginTop: 6, ...enterExit(frame, frames, { delay: 40, distance: 40 }) }}>
-          <LogoTile src={speaker.orgLogo} name={speaker.organization} size={L.pick(64, 56)} style={{ borderRadius: 999 }} />
-          <span style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(32, 28), color: palette.cream }}>{speaker.organization}</span>
-        </Glass>
+        <div style={{ ...presenterTitle, fontSize: L.pick(84, 70) * (speaker.name.length > 18 ? 0.82 : 1), lineHeight: 1.02, textAlign: "center" }}>
+          <Rise text={speaker.name} frame={frame} delay={20} stagger={5} duration={frames} />
+        </div>
+        <Details rows={roleRows(speaker)} size={L.pick(29, 26)} center style={{ opacity: inner, transform: `translateY(${mix(inner, 16, 0)}px)` }} />
       </div>
     </Column>
   );
 };
 
-/** Who they are, read in, then the highlights. */
+/** Who they are, read in on the panel. */
 const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({ scene, frames, data }) => {
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const { speaker } = data;
+  const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
+  const photo = L.pick(176, 164);
   return (
-    <Column L={L} gap={L.pick(30, 22)} justify="center">
-      <div style={{ display: "flex", alignItems: "center", gap: 24, ...enterExit(frame, frames, { delay: 0, distance: 40, exitLead: 4 }) }}>
-        <Portrait src={speaker.photo} name={speaker.name} size={L.pick(112, 92)} radius={L.pick(112, 92) / 2} />
-        <div>
-          <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(46, 40), color: palette.cream, letterSpacing: "-0.02em" }}>{speaker.name}</div>
-          <div style={{ ...kickerStyle, fontSize: 19, marginTop: 6, letterSpacing: "0.14em" }}>{speaker.organization}</div>
+    <Column L={L} justify="center">
+      <PresenterTab text={scene.kicker ?? "About"} style={motion} />
+      <div style={{ ...presenterGlass, padding: 34, ...motion }}>
+        <div style={{ display: "flex", alignItems: "center", gap: L.pick(26, 22), paddingBottom: L.pick(24, 22) }}>
+          <SpeakerIdentity speaker={speaker} size={photo} width={Math.round(photo * 0.84)} zoom={mix(ramp(frame, 4, 30), 1.12, 1)} />
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: L.pick(12, 10), opacity: ramp(frame, 8, 22) }}>
+            <div style={{ ...presenterTitle, fontSize: L.pick(49, 46), lineHeight: 1.03 }}>{speaker.name}</div>
+            <Details rows={roleRows(speaker)} size={L.pick(25, 24)} />
+          </div>
         </div>
-      </div>
-      <Glass radius={44} sheen={ramp(frame, 16, 36)} style={{ padding: L.pick("48px 46px", "38px 40px"), ...enterExit(frame, frames, { delay: 5, exitLead: 2, distance: 90 }) }}>
-        <Kicker text={scene.kicker ?? "About"} frame={frame} delay={10} size={21} />
-        <ReadAlong text={speaker.intro} frame={frame} start={16} length={Math.round(frames * 0.5)} style={{ fontSize: L.pick(44, 37), lineHeight: 1.32, letterSpacing: "-0.01em", marginTop: L.pick(26, 20) }} />
-      </Glass>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-        {speaker.highlights.map((h, i) => (
-          <Pill key={h} icon="spark" text={h} size={L.pick(27, 24)} style={enterExit(frame, frames, { delay: 30 + i * 8, distance: 40, exitLead: 0 })} />
-        ))}
+        <PresenterRule grow={ramp(frame, 12, 26)} />
+        <ReadAlong text={speaker.intro} frame={frame} start={16} length={frames - 16 - 45} ink={maroon} style={{ fontSize: L.pick(42, 38), lineHeight: 1.32, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
+        {speaker.highlights.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: L.pick(26, 20) }}>
+            {speaker.highlights.map((h, i) => (
+              <div key={h} style={{ ...presenterChip, ...enterExit(frame, frames, { delay: 30 + i * 8, distance: 30 }) }}>
+                <Icon name="spark" size={22} color={presenterColors.cream} /> {h}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </Column>
   );
 };
+
+const firstName = (name: string) => name.split(" ")[0];
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({ scene, frames, data }) => {
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const { speaker } = data;
   const steps = speaker.career.slice(-(scene.max ?? 5));
-  const tile = L.pick(104, 84);
-  const rowGap = L.pick(26, 18);
-  const pad = L.pick(22, 18);
+  const tile = L.pick(104, 80);
+  const rowGap = L.pick(22, 16);
+  const pad = L.pick(20, 16);
   const rowH = tile + pad * 2;
   const line = interpolate(frame, [8, 8 + steps.length * 7 + 10], [0, 1], { ...clamp, easing: easeInOut });
   const current = (name: string) => name === speaker.institution || speaker.organization.startsWith(name);
+  const heading = enterExit(frame, frames, { delay: 2, distance: 36 });
   return (
-    <Column L={L} gap={L.pick(26, 18)} justify="center">
-      <Kicker text={scene.kicker ?? ""} frame={frame} delay={2} duration={frames} />
-      <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(84, 70), letterSpacing: "-0.035em", lineHeight: 1, color: palette.cream, marginBottom: L.pick(18, 8) }}>
-        <Rise text={`${firstName(speaker.name)}’s path`} frame={frame} delay={4} duration={frames} />
-      </div>
+    <Column L={L} justify="center">
+      <PresenterTab text={scene.kicker ?? `${firstName(speaker.name)}’s path`} style={heading} />
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: rowGap }}>
-        <div
-          style={{
-            position: "absolute",
-            left: pad + tile / 2 - 1.5,
-            top: rowH / 2,
-            width: 3,
-            height: (steps.length - 1) * (rowH + rowGap) * line,
-            background: `linear-gradient(180deg, ${palette.cream}, ${palette.terracotta})`,
-            borderRadius: 2,
-            opacity: exitOut(frame, frames, 10),
-            zIndex: 2,
-          }}
-        />
+        {/* Connectors from each logo down to the next, drawing in turn. They span only the space between tiles:
+            each row's motion transform is its own stacking context, so a line across the rows would cover the logos. */}
+        {steps.slice(1).map((step, i) => {
+          const grow = clamp01(line * (steps.length - 1) - i);
+          return (
+            <div
+              key={step.name}
+              style={{
+                position: "absolute",
+                left: pad + tile / 2 - 1.5,
+                top: i * (rowH + rowGap) + pad + tile,
+                width: 3,
+                height: (pad * 2 + rowGap) * grow,
+                background: `linear-gradient(180deg, ${presenterColors.maroon}, ${presenterColors.terracotta})`,
+                borderRadius: 2,
+                opacity: exitOut(frame, frames, 10),
+                zIndex: 2,
+              }}
+            />
+          );
+        })}
         {steps.map((step, i) => {
           const now = current(step.name);
+          const p = land(frame, 10 + i * 7, 140);
           return (
-            <Glass key={step.name} radius={34} strength={now ? 1.15 : 0.9} sheen={now ? ramp(frame, 40, 30) : undefined} style={{ height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 28, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
-              <LogoTile src={step.logo} name={step.name} size={tile} style={{ zIndex: 3 }} />
-              <div style={{ flex: 1, fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(38, 32), color: palette.cream, letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
-              {now && (
-                <div style={{ ...kickerStyle, fontSize: 18, padding: "10px 16px", borderRadius: 999, background: palette.terracotta, color: palette.cream, letterSpacing: "0.16em", textShadow: "none" }}>Now</div>
-              )}
-            </Glass>
+            <div key={step.name} style={{ ...presenterGlass, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
+              <LogoTile src={step.logo} name={step.name} size={tile} style={{ zIndex: 3, borderRadius: 15, boxShadow: "none", background: palette.cream, transform: `scale(${mix(p, 0.85, 1)})` }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...presenterTitle, fontSize: L.pick(38, 32), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
+                {(step.role ?? (now ? speaker.role : undefined)) && (
+                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(24, 21), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
+                )}
+              </div>
+              {now && <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 18, opacity: ramp(frame, 36, 18) }}>Now</div>}
+            </div>
           );
         })}
       </div>
@@ -235,38 +258,41 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const { talk, speaker } = data;
-  const titleSize = L.pick(64, 54) * (talk.title.length > 70 ? 0.85 : 1);
-  const meta = [
-    { icon: "calendar" as const, text: formatDate(talk.date) },
-    { icon: "clock" as const, text: `${talk.start}–${talk.end} Tehran` },
-    { icon: talk.mode === "Online" ? ("screen" as const) : ("pin" as const), text: talk.mode },
+  const titleSize = L.pick(58, 48) * (talk.title.length > 70 ? 0.85 : 1);
+  const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
+  const photo = L.pick(96, 80);
+  const meta: { icon: IconName; text: string }[] = [
+    { icon: "calendar", text: formatDate(talk.date) },
+    { icon: "clock", text: `${talk.start}–${talk.end} Tehran` },
+    { icon: talk.mode === "Online" ? "screen" : "pin", text: talk.mode },
   ];
   return (
-    <Column L={L} gap={L.pick(28, 20)} justify="center">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <Kicker text={scene.kicker ?? ""} frame={frame} delay={2} duration={frames} />
-        {scene.format && <Pill icon="mic" text={scene.format} size={22} style={enterExit(frame, frames, { delay: 6, distance: 30 })} />}
-      </div>
-      <Glass radius={44} sheen={ramp(frame, 18, 36)} style={{ padding: L.pick("50px 46px", "38px 40px"), ...enterExit(frame, frames, { delay: 4, distance: 90 }) }}>
-        <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: titleSize, lineHeight: 1.06, letterSpacing: "-0.03em", color: palette.cream }}>
+    <Column L={L} justify="center">
+      <PresenterTab text={scene.kicker ?? "The talk"} style={motion} />
+      <div style={{ ...presenterGlass, padding: L.pick(36, 34), ...motion }}>
+        {scene.format && (
+          <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: L.pick(22, 16), opacity: ramp(frame, 8, 18) }}>
+            <Icon name="mic" size={22} color={presenterColors.cream} /> {scene.format}
+          </div>
+        )}
+        <div style={{ ...presenterTitle, fontSize: titleSize, lineHeight: 1.08 }}>
           <Rise text={talk.title} frame={frame} delay={10} stagger={2} />
         </div>
-        <div style={{ height: 2, margin: L.pick("34px 0 30px", "26px 0 22px"), background: `linear-gradient(90deg, ${palette.terracotta}, ${cream(0.1)})`, width: `${ramp(frame, 24, 30) * 100}%` }} />
-        <div style={{ fontFamily: fonts.sans, fontWeight: 500, fontSize: L.pick(31, 27), lineHeight: 1.42, color: cream(0.8), opacity: ramp(frame, 30, 24) }}>
-          {talk.abstract}
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: L.pick(36, 26), opacity: ramp(frame, 40, 20) }}>
-          <Portrait src={speaker.photo} name={speaker.name} size={L.pick(76, 64)} radius={L.pick(76, 64) / 2} />
-          <div>
-            <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(30, 27), color: palette.cream }}>{speaker.name}</div>
-            <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(23, 21), color: cream(0.65) }}>{speaker.role} · {speaker.organization}</div>
+        <PresenterRule grow={ramp(frame, 24, 30)} style={{ margin: L.pick("24px 0 24px", "18px 0 18px") }} />
+        <ReadAlong text={talk.abstract} frame={frame} start={30} length={frames - 30 - 45} ink={maroon} style={{ fontSize: L.pick(29, 24), lineHeight: 1.42 }} />
+        <PresenterRule grow={ramp(frame, 34, 30)} style={{ marginTop: L.pick(26, 18) }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: L.pick(24, 18), opacity: ramp(frame, 38, 20) }}>
+          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...presenterTitle, fontSize: L.pick(34, 30), lineHeight: 1.05 }}>{speaker.name}</div>
+            <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(23, 21), color: maroon(0.75), marginTop: 4 }}>{speaker.role} · {speaker.organization}</div>
           </div>
         </div>
-      </Glass>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-        {meta.map((m, i) => (
-          <Pill key={m.text} icon={m.icon} text={m.text} size={L.pick(27, 24)} style={enterExit(frame, frames, { delay: 36 + i * 6, distance: 40 })} />
-        ))}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: L.pick(22, 16) }}>
+          {meta.map((m, i) => (
+            <Details key={m.text} rows={[{ ...m, strong: i === 0 }]} size={L.pick(25, 22)} style={{ opacity: ramp(frame, 42 + i * 5, 18) }} />
+          ))}
+        </div>
       </div>
     </Column>
   );
@@ -276,39 +302,43 @@ const Cta: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const { speaker } = data;
+  const motion = enterExit(frame, frames + 24, { delay: 6, distance: 44 });
   const pulse = 0.5 + 0.5 * Math.sin((frame / 30) * Math.PI * 2 * 0.9);
+  const photo = L.pick(88, 76);
   return (
-    <Column L={L} justify="flex-end" gap={L.pick(28, 20)}>
-      <Glass radius={999} strength={0.9} style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 18, padding: "10px 30px 10px 10px", ...enterExit(frame, frames + 60, { delay: 6, distance: 40 }) }}>
-        <Portrait src={speaker.photo} name={speaker.name} size={L.pick(78, 66)} radius={999} />
-        <div>
-          <div style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(28, 25), color: palette.cream }}>{speaker.name}</div>
-          <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(21, 19), color: cream(0.7) }}>{speaker.organization}</div>
+    <Column L={L} justify="flex-end" gap={L.pick(24, 20)}>
+      {/* Clear of the sponsor row, which on a post sits 50px higher to clear the mountain edge. */}
+      <div style={{ ...presenterGlass, display: "flex", flexDirection: "column", gap: 20, padding: L.pick(48, 38), marginBottom: L.pick(36, 86), ...motion }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: ramp(frame, 10, 20) }}>
+          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} />
+          <div>
+            <div style={{ ...presenterTitle, fontSize: L.pick(32, 28), lineHeight: 1.05 }}>{speaker.name}</div>
+            <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(22, 20), color: maroon(0.75), marginTop: 3 }}>{speaker.organization}</div>
+          </div>
         </div>
-      </Glass>
-      <Kicker text={scene.kicker ?? ""} frame={frame} delay={14} />
-      <Title lines={scene.title ?? []} frame={frame} delay={18} size={L.pick(150, 124)} />
-      <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: L.pick(34, 30), color: cream(0.85) }}>
-        <Rise text={`${edition.number} ${edition.name} · ${edition.dates}`} frame={frame} delay={30} stagger={2} />
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 8 }}>
-        <Glass
-          radius={999}
-          strength={1.2}
+        <PresenterRule grow={ramp(frame, 12, 26)} />
+        <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.12em", opacity: ramp(frame, 14, 18) }}>{scene.kicker}</div>
+        <div style={{ ...presenterTitle, fontSize: L.pick(110, 92), lineHeight: 1 }}>
+          {(scene.title ?? []).map((line, i) => <div key={line}><Rise text={line} frame={frame} delay={18 + 6 * i} /></div>)}
+        </div>
+        <div style={{ fontFamily: fonts.sans, fontWeight: 700, fontSize: L.pick(30, 27), color: presenterColors.maroon }}>
+          <Rise text={`${edition.number} ${edition.name} · ${edition.dates}`} frame={frame} delay={30} stagger={2} />
+        </div>
+        <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 18,
-            padding: L.pick("26px 40px", "22px 34px"),
-            background: `linear-gradient(135deg, ${palette.terracotta}, ${palette.maroon})`,
-            boxShadow: `0 0 ${30 + pulse * 30}px ${palette.terracotta}88, inset 0 1.5px 0 rgba(255,255,255,0.4)`,
-            ...enterExit(frame, frames + 60, { delay: 40, distance: 50 }),
+            ...presenterChip,
+            gap: 16,
+            padding: L.pick("20px 34px", "17px 28px"),
+            fontSize: L.pick(34, 30),
+            fontWeight: 800,
+            background: `linear-gradient(135deg, ${presenterColors.terracotta}, ${presenterColors.maroon})`,
+            boxShadow: `0 0 ${18 + pulse * 22}px ${presenterColors.terracotta}88`,
+            ...enterExit(frame, frames + 24, { delay: 40, distance: 30 }),
           }}
         >
-          <span style={{ fontFamily: fonts.sans, fontWeight: 800, fontSize: L.pick(38, 32), color: palette.cream }}>{edition.website}</span>
-          <Icon name="arrow" size={L.pick(40, 34)} color={palette.cream} stroke={2.4} style={{ transform: `translateX(${pulse * 6}px)` }} />
-        </Glass>
-        <Pill icon="people" text={edition.social} size={L.pick(26, 23)} style={enterExit(frame, frames + 60, { delay: 48, distance: 50 })} />
+          {edition.website}
+          <Icon name="arrow" size={L.pick(36, 32)} color={presenterColors.cream} stroke={2.4} style={{ transform: `translateX(${pulse * 6}px)` }} />
+        </div>
       </div>
     </Column>
   );

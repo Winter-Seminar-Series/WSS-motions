@@ -6,11 +6,12 @@ out/
 *.mp4
 node_modules
 
-# Design references kept locally, not used by the code
-presenter.svg
-poster.svg
-اطلاع رسانی.svg
+# Picture and design references live in references/. Only the key art and the palette are tracked;
+# everything else there is kept locally, not used by the code.
+references/*
+!references/this_year_background_theme.svg
+!references/pallete.pdf
 
-# Local-only: design references and skills installed from skills-lock.json
-references/
+# Third-party agent skills installed locally (music-generator is AGPL-3.0), not part of the project
 .claude/skills/
+skills-lock.json
