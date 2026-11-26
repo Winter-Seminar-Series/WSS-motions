@@ -11,11 +11,14 @@ risers end on them and the drums stop for the closing scene. Re-run after changi
 
 With `durations`, a retimed scene shorter than its progression still ends on the progression's last chord (the dominant into the next cut),
 and an energy step past a short scene's end moves to its last bar, so a shorter timeline keeps the same shape.
+VARIANTS adjusts the score for one speaker (energy, progressions) without touching anyone else's soundtrack.
 
 Editorial pulse in B minor, resolving to D major on "Register now":
     intro    pads and the felt-piano motif
-    reveal   a hit on the cut, half-time pulse, a bell as the speaker's name rises
-    career   the reveal's pulse with hats and the sixteenth pluck arpeggio, F#7 in the last bar into About
+    reveal   a riser and hit on the cut, then the full groove (kick, snare, hats, sixteenth pluck arpeggio), a bell as
+             the name rises
+    career   the same groove lifted: a snare fill and a softer riser and hit into the cut, brighter pads and plucks,
+             keys an octave up; F#7 in the last bar into About
     about    the same bed under the read-along, driving eighth-note bass in the last two bars, F#7 into the talk
     talk     half-time groove, four-on-the-floor from bar 4, A major into the close
     cta      drums out, D major held to the last frame
@@ -49,7 +52,7 @@ SCORE = {
     # About closes on a full bar of F#7 that resolves into the talk.
     "sections": {
         "intro": [BM9, GMAJ7],
-        "reveal": [GMAJ7, DMAJ, AADD9],
+        "reveal": [GMAJ7, DMAJ],
         "career": [EM7, FS7],
         "about": [BM9, GMAJ7, EM7, AADD9, BM9, GMAJ7, DMAJ, AADD9, BM9, GMAJ7, EM7, FS7],
         "talk": [BM9, GMAJ7, DMAJ, EM7, AADD9],
@@ -60,19 +63,26 @@ SCORE = {
     # A number, or [[bar within the scene, value], ...] for an arc inside one scene.
     "energy": {
         "intro": 0.25,
-        "reveal": 0.55,
-        # Career and About are one rising arc: the reveal's pulse carries on under both, and About's last bar
-        # switches to driving eighths into the talk.
-        "career": 0.62,
+        # Reveal and Career are one 4-bar passage: the full groove (kick, snare, hats, pluck arpeggio, held bass roots)
+        # from the reveal hit on, G -> D -> Em7 -> F#7. Career lifts it (see "lifts"), staying below the 0.75
+        # driving-bass gate; About carries on, and its last bar switches to driving eighths into the talk.
+        "reveal": 0.62,
+        "career": 0.72,
         "about": [[0, 0.62], [10, 0.8]],
         "talk": [[0, 0.82], [3, 1.0]],
         "cta": 0.3,
     },
     "impacts": ["reveal", "talk", "cta"],
+    # Scenes that step up the groove without a new texture: a one-beat snare fill into the cut, keys an octave up.
+    "lifts": ["career"],
     # [scene, bar]: a riser, snare roll and hit inside a scene. None: the talk is too short for a breakdown.
     "drops": [],
     "motif": [2, 3, 1, 0, 1, 2],
 }
+
+# Per-speaker score changes, merged over SCORE (only for speakers with their own durations), e.g.
+# {"some-speaker": {"energy": {"talk": 0.9}, "sections": {"talk": [BM9, GMAJ7, DMAJ]}}}.
+VARIANTS = {}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -437,7 +447,8 @@ def compose(score=SCORE, name="speaker", durations=None):
         notes = chord_at(t)[0]
         step = beat / 2 if 0.5 <= e < 0.9 else beat  # quarters when sparse or when the plucks carry the sixteenths
         idx = [0, 1, 2, 3, 2, 1, 3, 2][k % 8]
-        m = notes[idx % len(notes)] + 12 + (12 if (k % 16) >= 12 and e > 0.6 else 0)
+        lift = cut_at(t)["type"] in score.get("lifts", [])
+        m = notes[idx % len(notes)] + (24 if lift else 12) + (12 if (k % 16) >= 12 and e > 0.6 and not lift else 0)
         vel = (0.5 + 0.3 * (k % 4 == 0)) * (0.7 + 0.3 * e) * rng.uniform(0.9, 1.05)
         if t >= final:
             vel *= 0.8
@@ -494,7 +505,7 @@ def compose(score=SCORE, name="speaker", durations=None):
                 n = notes_now[[0, 2, 3, 1][(2 * pos + s16) % 4]] + 24
                 mix.add("fx", pluck(n, bright=3200 + 2600 * e), t + s16 * eighth / 2, gain=0.065 * (0.6 + 0.4 * e), pan=0.4 if s16 else -0.4, send=0.4)
 
-    # --- Transitions: riser and hit into each impact, a whoosh on every other cut, drops inside scenes ----------------
+    # --- Transitions: riser and hit into every cut (softer into and out of Career), drops inside scenes ----------------
     def roll(at, beats=2):
         """Sixteenth snares building into `at`."""
         n = int(beats * 4)
@@ -503,15 +514,15 @@ def compose(score=SCORE, name="speaker", durations=None):
 
     impacts = set()
     for c in cuts[1:]:
-        if c["type"] in score["impacts"] and c["type"] not in impacts:
-            impacts.add(c["type"])
-            length = min(bar, c["start"] - 0.2)
-            mix.add("fx", riser(length), c["start"] - length, gain=0.22, send=0.3)
-            mix.add("fx", impact(), c["start"], gain=0.75 if c["start"] >= final else 0.6, send=0.5)
-            if c["start"] < final:
-                roll(c["start"], beats=1)
-        else:
-            mix.add("fx", whoosh(0.7), c["start"] - 0.4, gain=0.14, pan=rng.uniform(-0.3, 0.3), send=0.3)
+        big = c["type"] in score["impacts"] and c["type"] not in impacts
+        impacts.add(c["type"])
+        # Every cut gets the same transition: a riser sweeping up into the cut and a hit on it. Impacts are the big
+        # ones (full hit, snare roll); the cuts into and out of Career use the same sounds at a lower level.
+        length = min(bar, c["start"] - 0.2)
+        mix.add("fx", riser(length), c["start"] - length, gain=0.22 if big else 0.16, send=0.3)
+        mix.add("fx", impact(), c["start"], gain=(0.75 if c["start"] >= final else 0.6) if big else 0.35, send=0.5)
+        if big and c["start"] < final or c["type"] in score.get("lifts", []):
+            roll(c["start"], beats=1)
 
     for kind, at_bar in score.get("drops", []):
         for c in cuts:
@@ -552,4 +563,6 @@ if __name__ == "__main__":
     for pick in sources.get("featured", []):
         if pick.get("durations"):
             slug = re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", pick["name"]).encode("ascii", "ignore").decode().lower()))
-            compose(name=f"speaker-{slug}", durations=pick["durations"])
+            v = VARIANTS.get(slug, {})
+            score = {**SCORE, **{k: {**SCORE[k], **v.get(k, {})} for k in ("energy", "sections")}}
+            compose(score=score, name=f"speaker-{slug}", durations=pick["durations"])
