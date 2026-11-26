@@ -11,8 +11,8 @@ risers end on them and the drums stop for the closing scene. Re-run after changi
 Editorial pulse in B minor, resolving to D major on "Register now":
     intro    pads and the felt-piano motif
     reveal   a hit on the cut, half-time pulse, a bell as the speaker's name rises
-    about    sparse, then hats and the sixteenth pluck arpeggio from bar 3
-    career   driving eighth-note bass, F#7 for one beat into the talk
+    career   the reveal's pulse with hats and the sixteenth pluck arpeggio, F#7 for one beat into About
+    about    the same bed under the read-along, driving eighth-note bass in the last bar, F#7 into the talk
     talk     half-time groove, four-on-the-floor from bar 5, a breakdown at bar 9, back in with a drop at bar 11
     cta      drums out, D major held to the last frame
 """
@@ -39,12 +39,13 @@ FS7 = ([49, 52, 54, 58], 42)     # F#7    C# E F# A#
 SCORE = {
     "config": "data/templates/speaker.json",
     # Each scene restarts its own progression on its first frame, one chord per bar, so harmony moves on the cuts.
-    # Scenes that end mid-bar cut the last chord short: career's F#7 is the one-beat dominant into the talk.
+    # Scenes that end mid-bar cut the last chord short: career's F#7 is a one-beat dominant into About's Bm9, and
+    # About closes on a full bar of F#7 that resolves into the talk.
     "sections": {
         "intro": [BM9, GMAJ7],
         "reveal": [GMAJ7, DMAJ, AADD9],
-        "about": [BM9, GMAJ7, DMAJ, AADD9, BM9],
-        "career": [EM7, GMAJ7, FS7],
+        "career": [EM7, AADD9, FS7],
+        "about": [BM9, GMAJ7, EM7, AADD9, FS7],
         "talk": [BM9, GMAJ7, DMAJ, AADD9, BM9, GMAJ7, DMAJ, AADD9, EM7, FS7, BM9, AADD9],
         "cta": [DMAJ, GMAJ7, DMAJ],
     },
@@ -54,8 +55,10 @@ SCORE = {
     "energy": {
         "intro": 0.25,
         "reveal": 0.55,
-        "about": [[0, 0.45], [2, 0.62]],
-        "career": 0.8,
+        # Career and About are one rising arc: the reveal's pulse carries on under both, and About's last bar
+        # switches to driving eighths into the talk.
+        "career": 0.62,
+        "about": [[0, 0.62], [4, 0.8]],
         "talk": [[0, 0.82], [4, 1.0], [8, 0.45], [10, 0.95]],
         "cta": 0.3,
     },
@@ -446,10 +449,14 @@ def compose(score=SCORE, name="speaker"):
     # Every instrument is built once up front (tom included, though unused) so the random sequence, and therefore
     # the output, stays the same from run to run.
     K, CL, SN, HC, HO, SH, _TOM = kick(), clap(), snare(), hat(), hat(True), shaker(), tom()
-    t = 0.0
-    while t < final - 0.01:
+    # Stepped from each cut, not from 0: cuts sit on whole frames, a few ms off the global eighth grid, and a global
+    # grid would give the scene's first downbeat (kick and bass root) to the scene before.
+    grid = [(c["start"] + i * eighth, i) for c in cuts if c["start"] < final for i in range(math.ceil((c["end"] - c["start"]) / eighth - 1e-6))]
+    for t, i in grid:
+        if t >= final - 0.01:
+            break
         e = energy(t)
-        pos = int(round(into_scene(t) / eighth)) % 8  # eighth within the bar, counted from the cut
+        pos = i % 8  # eighth within the bar, counted from the cut
         notes_now, root = chord_at(t)
         four = e >= 0.9  # four-on-the-floor at the peak, a syncopated half-time below it
         if e >= 0.55 and (pos % 2 == 0 if four else pos in (0, 3)):
@@ -473,7 +480,6 @@ def compose(score=SCORE, name="speaker"):
             for s16 in (0, 1):
                 n = notes_now[[0, 2, 3, 1][(2 * pos + s16) % 4]] + 24
                 mix.add("fx", pluck(n, bright=3200 + 2600 * e), t + s16 * eighth / 2, gain=0.065 * (0.6 + 0.4 * e), pan=0.4 if s16 else -0.4, send=0.4)
-        t += eighth
 
     # --- Transitions: riser and hit into each impact, a whoosh on every other cut, drops inside scenes ----------------
     def roll(at, beats=2):
