@@ -22,7 +22,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES = { Speakers: 105, Speaker: 100, Poster: 105 }; // cover frame of each
 const FORMATS = ['Story', 'Post'];
 
-const filter = process.argv[2];
+const args = process.argv.slice(2);
+const hd = args.includes('--720p'); // 720p: 2/3 of the 1080-wide compositions, files get a -720p suffix
+const filter = args.find((a) => !a.startsWith('--'));
 const ids = Object.keys(TEMPLATES)
   .flatMap((t) => FORMATS.map((f) => `${t}-${f}`))
   .filter((id) => !filter || id === filter || id.startsWith(`${filter}-`));
@@ -55,17 +57,18 @@ process.exitCode = await withRemotionInput(content, (props) => {
   }
 
   for (const id of ids) {
-    const name = id.toLowerCase();
+    const name = id.toLowerCase() + (hd ? '-720p' : '');
     console.log(`\n▶ ${id}`);
     const renderStatus = run([
       'render', id, `out/${name}.mp4`,
       '--codec=h264', '--crf=17', '--pixel-format=yuv420p',
       '--audio-codec=aac', '--audio-bitrate=320k',
+      ...(hd ? ['--scale=0.6667'] : []),
     ]);
     if (renderStatus !== 0) return renderStatus;
     const coverStatus = run(['still', id, `out/${name}-cover.jpg`, `--frame=${TEMPLATES[id.split('-')[0]]}`, '--image-format=jpeg', '--jpeg-quality=92']);
     if (coverStatus !== 0) return coverStatus;
   }
-  console.log(`\nDone: ${ids.map((id) => `out/${id.toLowerCase()}.mp4`).join(', ')}`);
+  console.log(`\nDone: ${ids.map((id) => `out/${id.toLowerCase()}${hd ? '-720p' : ''}.mp4`).join(', ')}`);
   return 0;
 });
