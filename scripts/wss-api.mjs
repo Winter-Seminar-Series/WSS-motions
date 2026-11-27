@@ -85,6 +85,7 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
         end: sub.ending_time.slice(0, 5),
         mode: sub.venue === 'P' ? 'In-person' : 'Online',
         abstract: sub.description.replace(/\s+/g, ' ').trim(),
+        keywords: [],
       },
     };
   });
@@ -138,7 +139,7 @@ function applyCareerRoles(content, roles) {
  * Manual edits to a featured speaker (`sources.featured[].edits`), applied over the API data, or over an empty
  * speaker when `manual` is set. Every field is optional. Text: role, organization, institution, bio, intro.
  * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo, role}).
- * Talk: edits.talk = { title, date, start, end, mode, abstract }.
+ * Talk: edits.talk = { title, date, start, end, mode, abstract, keywords (a list, shown as chips under the abstract) }.
  */
 function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
   const lower = (s) => s.trim().toLowerCase();
@@ -172,6 +173,11 @@ function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
     });
   }
   for (const [key, value] of Object.entries(edits.talk ?? {})) {
+    if (key === 'keywords') {
+      if (!Array.isArray(value) || value.some((k) => typeof k !== 'string' || !k.trim())) throw new Error('Invalid talk edit: keywords');
+      talk.keywords = value.map((k) => k.trim());
+      continue;
+    }
     if (!['title', 'date', 'start', 'end', 'mode', 'abstract'].includes(key)) throw new Error(`Unknown talk edit: ${key}`);
     talk[key] = String(value).trim();
   }

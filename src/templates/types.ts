@@ -36,6 +36,8 @@ export interface NewSpeakerData {
     end: string;
     mode: string;
     abstract: string;
+    /** Topic chips under the abstract (edits.talk.keywords). */
+    keywords: string[];
   };
 }
 

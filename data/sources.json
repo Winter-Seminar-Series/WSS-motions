@@ -10,6 +10,12 @@
     "name": "Karl Friston",
     "edits": {
       "intro": "Karl Friston is a theoretical neuroscientist and authority on brain imaging. He invented statistical parametric mapping (SPM), voxel-based morphometry (VBM) and dynamic causal modelling (DCM). These contributions were motivated by schizophrenia research and theoretical studies of value-learning, formulated as the dysconnection hypothesis of schizophrenia. Mathematical contributions include Variational Laplace and generalized filtering for hierarchical Bayesian model inversion. Friston currently works on models of functional integration in the human brain and the principles that underlie neuronal interactions. His main contribution to theoretical neurobiology is a free-energy principle for action and perception (active inference). Friston received the first Young Investigators Award in Human Brain Mapping (1996) and was elected a Fellow of the Academy of Medical Sciences (1999). In 2000 he was President of the international Organization of Human Brain Mapping. In 2003 he was awarded the Minerva Golden Brain Award and was elected a Fellow of the Royal Society in 2006. In 2008 he received a Medal, College de France and an Honorary Doctorate from the University of York in 2011. He became of Fellow of the Royal Society of Biology in 2012, received the Weldon Memorial prize and Medal in 2013 for contributions to mathematical biology and was elected as a member of EMBO (excellence in the life sciences) in 2014 and the Academia Europaea in (2015). He was the 2016 recipient of the Charles Branch Award for unparalleled breakthroughs in Brain Research and the Glass Brain Award, a lifetime achievement award in the field of human brain mapping. He holds Honorary Doctorates from the Universities of York, Zurich and Radboud University.",
+      "highlights": [
+        "Developed statistical parametric mapping to analyze brain scans.",
+        "Introduced dynamic causal modelling to study how brain regions influence one another.",
+        "Proposed the free-energy principle to link perception and action.",
+        "Received the Glass Brain Award for lifetime contributions to human brain mapping."
+      ],
       "career": [
         {
           "name": "University College London",
@@ -41,16 +47,53 @@
       "eventId": 11,
       "name": "Behrooz Nobakht",
       "edits": {
-        "role": "Staff Engineer · Distributed Systems Architect",
+        "role": "Senior Staff Engineer · Distributed Systems Architect",
+        "highlights": [
+          "Joined Atlassian in 2017 and works on performance, scale and observability for Jira Cloud.",
+          "Most recently, he has been tackling Jira Cloud's platform challenges with AI.",
+          "Built a real-time data pipeline at HERE Technologies before joining Atlassian.",
+          "Led cloud-platform work on AWS at Fredhopper, an e-commerce SaaS company in the Netherlands.",
+          "Co-founded ASTA in Tehran in 2003, building a full-stack software code generator.",
+          "Holds a BSc from Sharif University of Technology, an MSc cum laude from Leiden, and a 2016 PhD on concurrency and actor models."
+        ],
         "career": [
-          { "name": "Atlassian", "role": "Staff Engineer" },
+          { "name": "Atlassian", "role": "Senior Staff Engineer" },
+          { "name": "HERE Technologies", "role": "Lead Software Engineer" },
           { "name": "Leiden University", "role": "PhD in Computer Science" },
           { "name": "Leiden University", "role": "MSc in Computer Science" },
-          { "name": "ICF", "role": "Certified Coach" }
+          { "name": "ICF", "role": "PCC Certified Coach" },
+          { "name": "Sharif University of Technology", "role": "BSc in Software Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/8fe787ce-87a4-4046-a97f-1caeafb66c75.svg" }
         ]
       },
-      "$durations": "Short bio and abstract: About cut to 4 bars, Talk cut to 3 bars so the abstract reveals at average reading speed (about 4 words/s), Register now held a beat longer, 37.5s in all. Run `npm run music:speaker` after changing.",
-      "durations": { "about": 10, "talk": 7.5, "cta": 5.625 }
+      "$durations": "30s in all, every scene a whole number of 2s bars at 120 BPM so each cut lands on a downbeat, with the same driving four-on-the-floor as Kensuke Harada. Run `npm run music:featured` after changing.",
+      "durations": { "intro": 4, "reveal": 4, "career": 6, "about": 8, "talk": 4, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Kensuke Harada",
+      "edits": {
+        "highlights": [
+          "Studies the mechanics, control, and motion planning of biped humanoid robots.",
+          "Develops control and motion-planning methods for robot manipulators and robotic hands.",
+          "Led the Vision and Manipulation Research Group at the Intelligent Systems Research Institute.",
+          "Joined the National Institute of Advanced Industrial Science and Technology (AIST) in 2002."
+        ],
+        "career": [
+          { "name": "University of Osaka", "role": "Director of Robotic Manipulation Research Group" },
+          { "name": "IEEE", "role": "Fellow" },
+          { "name": "Stanford University", "role": "Visiting Scholar, 2005–2006" },
+          { "name": "Kyoto University", "role": "BSc, MSc & PhD in Mechanical Engineering" },
+          { "name": "Hiroshima University", "role": "Research Associate, 1997–2002" }
+        ],
+        "talk": {
+          "keywords": ["Robotic Manipulation", "Assembly Planning", "Bin-Picking", "System Integration", "Industrial Robotics"],
+          "abstract": "Japan’s working-age population is projected to fall. This makes **robotic automation** of manual tasks increasingly urgent. However, many real-world tasks remain difficult for robots, especially high-mix, low-volume assembly and the handling of diverse everyday objects. Humans perform these tasks easily by drawing on large amounts of **tacit knowledge**.\n\nIn this talk, I will introduce our research on robotic manipulation for industrial applications. First, I will present **assembly planning** that generates robot motions directly from graphical instruction manuals. Next, I will show **learning-based bin-picking** for parts supply and for recycling, including the picking of **entangled wire harnesses**. Our methods clearly outperform prior approaches in success rate and picking throughput. I will then discuss how to reduce the cost of system integration, which is a major barrier to deploying robots. As a solution, I will describe a **shared knowledge database** of objects, hands and motions. Finally, I will present the automation of **liquid dispensing** in chemical and biological experiments."
+        }
+      },
+      "$durations": "30s in all, every scene a whole number of 2s bars at 120 BPM so each cut lands on a downbeat. `music` gives him the driving four-on-the-floor of last year's Speakers video (music/compose.py) instead of the Speaker score. Run `npm run music:featured` after changing.",
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
     }
   ],
   "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
@@ -63,6 +106,8 @@
     ]
   },
   "logos": {
-    "Netflix": "brand/orgs/netflix.svg"
+    "Netflix": "brand/orgs/netflix.svg",
+    "HERE Technologies": "brand/orgs/here.svg",
+    "IEEE": "brand/orgs/ieee.svg"
   }
 }

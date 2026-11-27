@@ -8,7 +8,7 @@ import { LogoTile } from "../components/Brand";
 import { Icon, IconName } from "../components/Icons";
 import { LOOKS, Shell } from "../components/Shell";
 import { SpeakerIdentity } from "../components/SpeakerIdentity";
-import { ReadAlong, Rise, Title } from "../components/Type";
+import { Rise, Title } from "../components/Type";
 import { Frame, useFrameLayout } from "../format";
 import { cream, fonts, maroon, palette } from "../theme";
 import { buildTimeline } from "../timeline";
@@ -157,6 +157,8 @@ const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
   );
 };
 
+const ABOUT_ICONS: IconName[] = ["star", "search", "spark", "globe", "people"];
+
 /** Who they are, read in on the panel. */
 const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({ scene, frames, data }) => {
   const frame = useCurrentFrame();
@@ -164,9 +166,15 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
   const { speaker } = data;
   const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
   const photo = L.pick(176, 164);
-  // A long bio shrinks to fill the room left under the header (about 868px wide, 820px / 660px tall); a short one
-  // keeps the full size.
-  const bioSize = Math.min(L.pick(42, 38), Math.sqrt((868 * L.pick(820, 660)) / (speaker.intro.length * 0.68)));
+  const points = speaker.highlights.length ? speaker.highlights : speaker.intro.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const spacing = Math.min(16, Math.floor(frames / (points.length + 4)));
+  // Shrink type, tiles and spacing together once the points would outgrow the panel: by count past four, and by
+  // total length past about 400 characters.
+  const chars = points.reduce((n, p) => n + p.length, 0);
+  const fit = Math.max(0.68, Math.min(1, 4 / Math.max(4, points.length), 400 / Math.max(400, chars)) ** 0.6);
+  const tile = Math.round(L.pick(64, 56) * fit);
+  const pad = Math.round(L.pick(18, 14) * fit);
+  const gap = Math.round(L.pick(16, 12) * fit);
   return (
     <Column L={L} justify="center">
       <PresenterTab text={scene.kicker ?? "About"} style={motion} />
@@ -179,16 +187,26 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
           </div>
         </div>
         <PresenterRule grow={ramp(frame, 12, 26)} />
-        <ReadAlong text={speaker.intro} frame={frame} start={16} length={frames - 16 - 45} ink={maroon} style={{ fontSize: bioSize, lineHeight: 1.3, letterSpacing: "-0.01em", marginTop: L.pick(26, 22) }} />
-        {speaker.highlights.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: L.pick(26, 20) }}>
-            {speaker.highlights.map((h, i) => (
-              <div key={h} style={{ ...presenterChip, ...enterExit(frame, frames, { delay: 30 + i * 8, distance: 30 }) }}>
-                <Icon name="spark" size={22} color={presenterColors.cream} /> {h}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Laid out like the career path: an icon tile per point, popping in, with a connector drawing down to the next
+            tile. Each row stacks above the next so its connector runs over the next row's panel to that row's tile. */}
+        <ul style={{ listStyle: "none", padding: 0, margin: "22px 0 0", display: "grid", gap }}>
+          {points.map((point, i) => {
+            const at = 14 + i * spacing;
+            const p = land(frame, at + 2, 140);
+            const grow = ramp(frame, at + 8, spacing + 4, easeInOut);
+            return (
+              <li key={i} style={{ ...presenterInset, position: "relative", zIndex: points.length - i, padding: pad, display: "flex", alignItems: "flex-start", gap: 22, ...enterExit(frame, frames, { delay: at, exitLead: (points.length - 1 - i) * 2, distance: 60 }) }}>
+                {i < points.length - 1 && (
+                  <div style={{ position: "absolute", left: pad + tile / 2 - 1.5, top: pad + tile, bottom: -(gap + pad), width: 3, borderRadius: 2, background: `linear-gradient(180deg, ${presenterColors.maroon}, ${presenterColors.terracotta})`, transformOrigin: "top", transform: `scaleY(${grow})` }} />
+                )}
+                <div style={{ width: tile, height: tile, flexShrink: 0, borderRadius: 15, background: palette.cream, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${mix(p, 0.6, 1)}) rotate(${mix(p, -12, 0)}deg)` }}>
+                  <Icon name={ABOUT_ICONS[i % ABOUT_ICONS.length]} size={tile * 0.55} color={presenterColors.maroon} stroke={2.3} />
+                </div>
+                <span style={{ flex: 1, minWidth: 0, alignSelf: "center", fontFamily: fonts.sans, fontWeight: 600, color: presenterInk.text, fontSize: Math.round(L.pick(34, 30) * fit), lineHeight: 1.2, opacity: ramp(frame, at + 6, 14), transform: `translateX(${mix(ramp(frame, at + 6, 16), 24, 0)}px)` }}>{point}</span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </Column>
   );
@@ -202,9 +220,11 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
   const L = useFrameLayout();
   const { speaker } = data;
   const steps = speaker.career.slice(-(scene.max ?? 5));
-  const tile = L.pick(104, 80);
-  const rowGap = L.pick(22, 16);
-  const pad = L.pick(20, 16);
+  // Past five steps, rows, logos and type shrink together so the whole path still fits.
+  const fit = Math.min(1, 5 / Math.max(5, steps.length)) ** 0.8;
+  const tile = Math.round(L.pick(104, 80) * fit);
+  const rowGap = Math.round(L.pick(22, 16) * fit);
+  const pad = Math.round(L.pick(20, 16) * fit);
   const rowH = tile + pad * 2;
   const line = interpolate(frame, [8, 8 + steps.length * 7 + 10], [0, 1], { ...clamp, easing: easeInOut });
   const current = (name: string) => name === speaker.institution || speaker.organization.startsWith(name);
@@ -241,9 +261,9 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
             <div key={i} style={{ ...presenterGlass, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
               <LogoTile src={step.logo} name={step.name} size={tile} style={{ zIndex: 3, borderRadius: 15, boxShadow: "none", background: palette.cream, transform: `scale(${mix(p, 0.85, 1)})` }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ ...presenterTitle, fontSize: L.pick(38, 32), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
+                <div style={{ ...presenterTitle, fontSize: Math.round(L.pick(38, 32) * Math.max(0.85, fit)), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
                 {(step.role ?? (now ? speaker.role : undefined)) && (
-                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(24, 21), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
+                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: Math.round(L.pick(24, 21) * Math.max(0.9, fit)), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
                 )}
               </div>
               {now && <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 18, opacity: ramp(frame, 36, 18) }}>Now</div>}
@@ -283,8 +303,6 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
         <div style={{ ...presenterTitle, fontSize: titleSize, lineHeight: 1.08 }}>
           <Rise text={talk.title} frame={frame} delay={10} stagger={2} />
         </div>
-        <PresenterRule grow={ramp(frame, 24, 30)} style={{ margin: L.pick("24px 0 24px", "18px 0 18px") }} />
-        <ReadAlong text={talk.abstract} frame={frame} start={30} length={frames - 30 - 45} ink={maroon} style={{ fontSize: L.pick(29, 24), lineHeight: 1.42 }} />
         <PresenterRule grow={ramp(frame, 34, 30)} style={{ marginTop: L.pick(26, 18) }} />
         <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: L.pick(24, 18), opacity: ramp(frame, 38, 20) }}>
           <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} />
@@ -293,7 +311,14 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
             <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(23, 21), color: maroon(0.75), marginTop: 4 }}>{speaker.role} · {speaker.organization}</div>
           </div>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: L.pick(22, 16) }}>
+        {talk.keywords.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: L.pick(22, 16) }}>
+            {talk.keywords.map((k, i) => (
+              <div key={k} style={{ ...presenterChip, fontSize: L.pick(23, 20), ...enterExit(frame, frames, { delay: 40 + i * 6, distance: 24 }) }}>{k}</div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: L.pick(talk.keywords.length ? 14 : 22, talk.keywords.length ? 12 : 16) }}>
           {meta.map((m, i) => (
             <Details key={m.text} rows={[{ ...m, strong: i === 0 }]} size={L.pick(25, 22)} style={{ opacity: ramp(frame, 42 + i * 5, 18) }} />
           ))}

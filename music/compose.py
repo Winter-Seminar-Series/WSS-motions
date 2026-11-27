@@ -7,6 +7,8 @@ timeline as src/timeline.ts, so risers end on cuts, impacts land on reveals and 
 scene. Re-run after changing durations, scenes or the number of speakers.
 
     python3 music/compose.py all | speakers | poster   ->  public/music/<name>.wav
+    python3 music/compose.py featured                  ->  public/music/speaker-<slug>.wav for every featured speaker
+                                                           in data/sources.json with a `music` style ({style, bpm})
 
 The Speaker template has its own score and engine in music/speaker.py.
 
@@ -61,6 +63,9 @@ def js_round(x):
 
 def timeline(score):
     cfg = json.load(open(os.path.join(ROOT, score["config"]), encoding="utf-8"))
+    for sc in cfg["scenes"]:  # a featured speaker's own scene lengths
+        if sc["type"] in score.get("durations", {}):
+            sc["duration"] = score["durations"][sc["type"]]
     fps = cfg["video"]["fps"]
     cuts, t = [], 0.0
     for s in cfg["scenes"]:
@@ -382,7 +387,7 @@ def master(x, target=-15.0, ceiling_db=-1.0):
 def compose(name):
     score = SCORES[name]
     cfg, cuts, total = timeline(score)
-    bpm = cfg["video"]["bpm"]
+    bpm = score.get("bpm", cfg["video"]["bpm"])
     beat = 60 / bpm
     bar = beat * 4
     style = score["style"]
@@ -550,7 +555,35 @@ def compose(name):
     print(f"{name}: {total:.2f}s, {len(cuts)} cuts, {lufs(out):.1f} LUFS, peak {20 * np.log10(np.abs(out).max()):.1f} dBFS -> {os.path.relpath(path, ROOT)}")
 
 
+def featured_scores():
+    """Featured speakers with a `music` style: the Speakers chords and groove over their own Speaker timeline."""
+    import re
+    import unicodedata
+    sources = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+    names = []
+    for pick in sources.get("featured", []):
+        music = pick.get("music")
+        if not music:
+            continue
+        slug = re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", pick["name"]).encode("ascii", "ignore").decode().lower()))
+        name = f"speaker-{slug}"
+        SCORES[name] = {
+            **SCORES["speakers"],
+            "config": "data/templates/speaker.json",
+            "style": music.get("style", "drive"),
+            "bpm": music.get("bpm", 120),
+            "durations": pick.get("durations") or {},
+            # Full drive (kick, clap, hats, offbeat bass) from the reveal hit; shaker and downbeat bass on the talk.
+            "energy": {"intro": 0.35, "reveal": 0.85, "career": 0.85, "about": 0.8, "talk": 1.0, "cta": 0.3},
+            "impacts": ["reveal", "talk", "cta"],
+        }
+        names.append(name)
+    return names
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    for name in SCORES if which == "all" else [which]:
+    featured = featured_scores()
+    names = [n for n in SCORES if n not in featured] + featured if which == "all" else featured if which == "featured" else [which]
+    for name in names:
         compose(name)

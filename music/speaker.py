@@ -561,7 +561,7 @@ if __name__ == "__main__":
     compose()
     sources = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
     for pick in sources.get("featured", []):
-        if pick.get("durations"):
+        if pick.get("durations") and not pick.get("music"):  # a `music` style is scored by music/compose.py
             slug = re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", pick["name"]).encode("ascii", "ignore").decode().lower()))
             v = VARIANTS.get(slug, {})
             score = {**SCORE, **{k: {**SCORE[k], **v.get(k, {})} for k in ("energy", "sections")}}
