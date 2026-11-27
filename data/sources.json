@@ -63,7 +63,10 @@
           { "name": "Leiden University", "role": "MSc in Computer Science" },
           { "name": "ICF", "role": "PCC Certified Coach" },
           { "name": "Sharif University of Technology", "role": "BSc in Software Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/8fe787ce-87a4-4046-a97f-1caeafb66c75.svg" }
-        ]
+        ],
+        "talk": {
+          "keywords": ["Programming Languages", "Formal Specification", "Large Language Models"]
+        }
       },
       "$durations": "30s in all, every scene a whole number of 2s bars at 120 BPM so each cut lands on a downbeat, with the same driving four-on-the-floor as Kensuke Harada. Run `npm run music:featured` after changing.",
       "durations": { "intro": 4, "reveal": 4, "career": 6, "about": 8, "talk": 4, "cta": 4 },

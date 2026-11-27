@@ -314,7 +314,7 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
         {talk.keywords.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: L.pick(22, 16) }}>
             {talk.keywords.map((k, i) => (
-              <div key={k} style={{ ...presenterChip, fontSize: L.pick(23, 20), ...enterExit(frame, frames, { delay: 40 + i * 6, distance: 24 }) }}>{k}</div>
+              <div key={k} style={{ ...presenterChip, fontSize: L.pick(20, 20), ...enterExit(frame, frames, { delay: 40 + i * 6, distance: 24 }) }}>{k}</div>
             ))}
           </div>
         )}
