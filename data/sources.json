@@ -61,8 +61,8 @@
           { "name": "HERE Technologies", "role": "Lead Software Engineer" },
           { "name": "Leiden University", "role": "PhD in Computer Science" },
           { "name": "Leiden University", "role": "MSc in Computer Science" },
-          { "name": "ICF", "role": "PCC Certified Coach" },
-          { "name": "Sharif University of Technology", "role": "BSc in Software Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/8fe787ce-87a4-4046-a97f-1caeafb66c75.svg" }
+          { "name": "Sharif University of Technology", "role": "BSc in Software Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/8fe787ce-87a4-4046-a97f-1caeafb66c75.svg" },
+          { "name": "ICF", "role": "PCC Certified Coach" }
         ],
         "talk": {
           "keywords": ["Programming Languages", "Formal Specification", "Large Language Models"]
@@ -95,6 +95,34 @@
         }
       },
       "$durations": "30s in all, every scene a whole number of 2s bars at 120 BPM so each cut lands on a downbeat. `music` gives him the driving four-on-the-floor of last year's Speakers video (music/compose.py) instead of the Speaker score. Run `npm run music:featured` after changing.",
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Amir Moradi",
+      "edits": {
+        "role": "Professor and Chair of Implementation Security",
+        "highlights": [
+          "Has been a full professor in the Department of Computer Science at TU Darmstadt since 2023.",
+          "Researches the physical security of embedded systems, passive and active physical attacks, and their countermeasures.",
+          "Has published over 180 peer-reviewed papers on both the destructive and constructive sides of side-channel analysis.",
+          "Was a professor for IT Security at the University of Cologne from 2021 to 2022.",
+          "Spent over a decade at Ruhr-Universität Bochum, first as a postdoc at the Chair for Embedded Security, then as a professor.",
+          "Received his MSc and PhD in computer engineering from Sharif University of Technology in 2004 and 2008."
+        ],
+        "career": [
+          { "name": "Technische Universität Darmstadt", "role": "Professor and Chair of Implementation Security" },
+          { "name": "University of Cologne", "role": "Professor for IT Security" },
+          { "name": "Ruhr-Universität Bochum", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/6d69678b-0db7-4c54-8f6f-ddbb8557504e.svg", "role": "Professor & Postdoctoral Researcher" },
+          { "name": "Sharif University of Technology", "role": "MSc & PhD in Computer Engineering" },
+          { "name": "Shahid Beheshti University", "role": "BSc in Computer Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/5d5b785a-b124-4080-ab2a-873726c7b505.svg" }
+        ],
+        "talk": {
+          "keywords": ["Physical Security", "Implementation Security", "Side-Channel Analysis Attacks"]
+        }
+      },
+      "$durations": "30s in all, whole 2s bars at 120 BPM, same drive groove as Harada and Nobakht. Run `npm run music:featured` after changing.",
       "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
       "music": { "style": "drive", "bpm": 120 }
     }
