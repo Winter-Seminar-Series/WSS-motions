@@ -138,7 +138,7 @@ function applyCareerRoles(content, roles) {
 /**
  * Manual edits to a featured speaker (`sources.featured[].edits`), applied over the API data, or over an empty
  * speaker when `manual` is set. Every field is optional. Text: role, organization, institution, bio, intro.
- * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo, role}).
+ * Media (URL, or a path under public/): photo, orgLogo. Lists: highlights, career (names, or {name, logo, role, current}).
  * Talk: edits.talk = { title, date, start, end, mode, abstract, keywords (a list, shown as chips under the abstract) }.
  */
 function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
@@ -157,7 +157,12 @@ function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
     speaker[key] = edits[key].trim();
   }
   if (edits.bio != null && edits.intro == null) speaker.intro = (speaker.bio.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).slice(0, 2).map((s) => s.trim()).join(' ');
-  for (const key of ['photo', 'orgLogo']) if (edits[key] !== undefined) speaker[key] = media(edits[key]);
+  for (const key of ['photo', 'orgLogo', 'storyRevealPhoto']) if (edits[key] !== undefined) speaker[key] = media(edits[key]);
+  if (edits.sealScale != null) {
+    // Shrinks (or grows) the institution seal on this speaker's portraits, e.g. 0.75.
+    if (typeof edits.sealScale !== 'number' || !(edits.sealScale > 0)) throw new Error('Invalid speaker edit: sealScale');
+    speaker.sealScale = edits.sealScale;
+  }
   if (edits.highlights != null) {
     if (!Array.isArray(edits.highlights)) throw new Error('Invalid speaker edit: highlights');
     speaker.highlights = edits.highlights;
@@ -169,7 +174,8 @@ function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
       if (!name) throw new Error('Invalid career entry in speaker edits');
       const own = typeof o === 'object' ? media(o.logo) : null;
       const role = typeof o === 'object' && typeof o.role === 'string' && o.role.trim() ? { role: o.role.trim() } : {};
-      return { name, logo: own ?? known.get(lower(name)) ?? localLogos.get(lower(name)) ?? null, ...role };
+      const current = typeof o.current === 'boolean' ? { current: o.current } : {};
+      return { name, logo: own ?? known.get(lower(name)) ?? localLogos.get(lower(name)) ?? null, ...role, ...current };
     });
   }
   for (const [key, value] of Object.entries(edits.talk ?? {})) {

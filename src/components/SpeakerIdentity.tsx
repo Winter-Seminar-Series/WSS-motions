@@ -4,8 +4,8 @@ import { LogoTile, Portrait } from "./Brand";
 import type { SpeakerSummary } from "../templates/types";
 
 /** The presenter-card portrait with its inset institution seal. `radius` rounds the corners (24px by default). */
-export const SpeakerIdentity: React.FC<{ speaker: SpeakerSummary; size: number; width?: number; zoom?: number; radius?: number }> = ({ speaker, size, width = size, zoom = 1, radius = 24 }) => {
-  const edge = Math.min(width, size);
+export const SpeakerIdentity: React.FC<{ speaker: SpeakerSummary; size: number; width?: number; zoom?: number; radius?: number; sealScale?: number }> = ({ speaker, size, width = size, zoom = 1, radius = 24, sealScale = 1 }) => {
+  const edge = Math.min(width, size) * sealScale * (speaker.sealScale ?? 1); // `sealScale` shrinks the seal and its band together
   const badge = Math.round(edge * 0.25);
   const bandHeight = Math.round(edge * 0.33);
   const inset = Math.round((bandHeight - badge) / 2);

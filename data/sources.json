@@ -62,7 +62,7 @@
           { "name": "Leiden University", "role": "PhD in Computer Science" },
           { "name": "Leiden University", "role": "MSc in Computer Science" },
           { "name": "Sharif University of Technology", "role": "BSc in Software Engineering", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/8fe787ce-87a4-4046-a97f-1caeafb66c75.svg" },
-          { "name": "ICF", "role": "PCC Certified Coach" }
+          { "name": "ICF", "role": "Certified Coach" }
         ],
         "talk": {
           "keywords": ["Programming Languages", "Formal Specification", "Large Language Models"]
@@ -125,6 +125,203 @@
       "$durations": "30s in all, whole 2s bars at 120 BPM, same drive groove as Harada and Nobakht. Run `npm run music:featured` after changing.",
       "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
       "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Erik Cambria",
+      "edits": {
+        "role": "Professor of Artificial Intelligence",
+        "institution": "NTU",
+        "highlights": [
+          "Is a Professor of Artificial Intelligence at NTU, where he holds the Provost Chair in Computer Science and Engineering.",
+          "Researches explainable, neurosymbolic and multimodal AI, affective computing and sentiment analysis.",
+          "Founded SenticNet for sentiment analysis and finaXai for explainable financial insights.",
+          "Worked at Microsoft Research Asia and HP Labs before joining academia.",
+          "Has been on Clarivate's list of the world's top 1% most cited scientists since 2022.",
+          "Was featured in Forbes as one of the Five People Building Our AI Future."
+        ],
+        "career": [
+          { "name": "NTU", "role": "Professor and Provost Chair", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/2fa040b5-c9cc-4965-90b3-adeb5bcee3e9.svg" },
+          { "name": "MIT Media Lab", "role": "Visiting Professor", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/e9a88bd5-8083-47b1-a35c-93c259d350b8.svg" },
+          { "name": "IEEE", "role": "Fellow" },
+          { "name": "SenticNet", "role": "Founder" },
+          { "name": "University of Stirling", "role": "PhD", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/c85d30bf-f2e8-40ba-bf57-c9f3d78169b0.svg" },
+          { "name": "University of Genoa", "role": "BSc & MSc", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/bc5072b4-5a56-4bbd-a9ef-3ef3b0a1f105.png" }
+        ],
+        "talk": {
+          "keywords": ["Artificial Intelligence", "Natural Language Processing"]
+        }
+      },
+      "$durations": "30s in all, whole 2s bars at 120 BPM, same drive groove as Harada, Nobakht and Moradi. Run `npm run music:featured` after changing.",
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Mostafa Milani",
+      "edits": {
+        "role": "Assistant Professor of Computer Science",
+        "photo": "speakers/mostafa-milani.jpg",
+        "storyRevealPhoto": "speakers/mostafa-milani-story.webp",
+        "highlights": [
+          "Works on data management, focusing on data quality, privacy, and fairness.",
+          "Works on generating differentially private synthetic data that preserves useful patterns.",
+          "Earned his PhD from Carleton University.",
+          "Was a postdoctoral researcher at the University of British Columbia.",
+          "Was a postdoctoral researcher at McMaster University.",
+          "Has served on program committees for SIGMOD, VLDB, ICDE, and FAccT."
+        ],
+        "career": [
+          { "name": "Western University", "role": "Assistant Professor of Computer Science" },
+          { "name": "The University of British Columbia", "role": "Postdoctoral Researcher" },
+          { "name": "McMaster University", "role": "Postdoctoral Researcher" },
+          { "name": "Carleton University", "role": "PhD" }
+        ],
+        "talk": {
+          "keywords": ["Differential privacy", "synthetic data generation", "privacy-preserving data analysis"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Gianni Antichi",
+      "edits": {
+        "highlights": [
+          "Is a Senior Lecturer at Queen Mary University of London.",
+          "Works on hardware and software co-design to make data center networks faster and more efficient.",
+          "Earned a PhD in Information Engineering from the University of Pisa.",
+          "Co-authored Best Paper winners at ACM SIGCOMM 2017 and USENIX NSDI 2026.",
+          "Received the ACM SOSR Systems Award in 2019.",
+          "Co-authored the ACM EuroSys 2025 Best Student Paper."
+        ],
+        "career": [
+          { "name": "Politecnico di Milano", "role": "Associate Professor" },
+          { "name": "Queen Mary University of London", "role": "Senior Lecturer (Associate Professor)", "current": true },
+          { "name": "University of Cambridge", "role": "Senior Research Associate" },
+          { "name": "Open Networking Foundation", "role": "Research Associate", "logo": "brand/orgs/open-networking-foundation.svg" },
+          { "name": "Stanford University", "role": "Visiting Researcher", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/fd40496c-bd29-4020-b7fe-0ba22fa1d378.svg" },
+          { "name": "University of Pisa", "role": "MSc, BSc & PhD" }
+        ],
+        "talk": {
+          "keywords": ["Operating System", "End Host Networking", "Programmable Hardware"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Mohammad Shahrad",
+      "edits": {
+        "role": "Assistant Professor",
+        "highlights": [
+          "Is an Assistant Professor of Electrical and Computer Engineering at the University of British Columbia.",
+          "Directs the CIRRUS Lab, which builds cloud systems that are faster, cheaper, and more sustainable.",
+          "Is an Associate Member of the UBC Computer Science Department.",
+          "Was a Computer Science Lecturer at Princeton University before joining UBC in 2021.",
+          "Earned his PhD and MSc from Princeton University.",
+          "Spent a year at Microsoft Research working on cloud efficiency projects."
+        ],
+        "career": [
+          { "name": "The University of British Columbia", "role": "Assistant Professor & Director of CIRRUS Lab" },
+          { "name": "Princeton University", "role": "Lecturer", "current": false },
+          { "name": "Microsoft", "role": "Cloud Efficiency Research", "current": false },
+          { "name": "Princeton University", "role": "PhD & MSc" },
+          { "name": "Sharif University of Technology", "role": "BSc" }
+        ],
+        "talk": {
+          "keywords": ["Cloud Computing", "Sustainability", "Resource Management"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Tom Froese",
+      "edits": {
+        "role": "Associate Professor",
+        "photo": "speakers/tom-froese.jpg",
+        "highlights": [
+          "Is an Associate Professor at OIST, where he heads the Embodied Cognitive Science Unit.",
+          "Develops the enactive approach to life and mind, combining human experiments, computational modeling, and theory.",
+          "Originated irruption theory, an information-theoretic framework for how motivations make a difference to behavior.",
+          "Has published widely on artificial life, embodied AI, social cognition, and consciousness.",
+          "Was a faculty member at the National Autonomous University of Mexico (UNAM) before joining OIST.",
+          "Was a JSPS postdoctoral fellow at the University of Tokyo, after a PhD at Sussex and an MSc at Reading."
+        ],
+        "career": [
+          { "name": "OIST", "role": "Associate Professor\nHead of Embodied Cognitive Science Unit", "current": true, "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/bab4b305-3707-4458-a1da-31f71597d81a.svg" },
+          { "name": "UNAM", "role": "Faculty Member", "current": false, "logo": "brand/orgs/unam.svg" },
+          { "name": "University of Tokyo", "role": "JSPS Postdoctoral Fellow", "current": false },
+          { "name": "University of Sussex", "role": "PhD", "current": false },
+          { "name": "University of Reading", "role": "MSc", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Embodied Cognition", "Enactive AI", "Large Language Models"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Marjan Sirjani",
+      "edits": {
+        "role": "Professor of Software Engineering",
+        "photo": "speakers/marjan-sirjani.jpg",
+        "sealScale": 0.75,
+        "highlights": [
+          "Is a Professor of Software Engineering at Mälardalen University and an Affiliated Professor at KTH.",
+          "Leads the Cyber-Physical Systems Analysis group, and has verified actor models with Rebeca since 2001.",
+          "Founded the FSEN conference in 2005, chairs its Steering Committee, and sits on those of DisCoTec and COORDINATION.",
+          "Has been PC chair of FSEN, SEFM, COORDINATION, and FOCLASA, and General Chair of iFM 2016.",
+          "Founded the Formal Methods Lab and headed the Software Engineering Department at University of Tehran.",
+          "Earned her PhD and MSc in Computer Engineering at Sharif, and her BSc in Computer Engineering at Shahid Beheshti."
+        ],
+        "career": [
+          { "name": "Mälardalen University", "role": "Professor of Software Engineering\nLeader of CPS Analysis Group", "current": true },
+          { "name": "KTH Royal Institute of Technology", "role": "Affiliated Professor", "current": true },
+          { "name": "University of Tehran", "role": "Founder of Formal Methods Lab\nHead of SE Department", "current": false, "logo": "brand/orgs/university-of-tehran.svg" },
+          { "name": "Sharif University of Technology", "role": "PhD & MSc in Computer Engineering", "current": false },
+          { "name": "Shahid Beheshti University", "role": "BSc in Computer Engineering", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Formal Methods", "Concurrency", "Distributed Systems"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Boris Grot",
+      "edits": {
+        "role": "Professor and Personal Chair in Computer Systems",
+        "highlights": [
+          "Is a Professor in the School of Informatics at the University of Edinburgh, with a Personal Chair of Computer Systems and Architecture.",
+          "Directs the EASE Lab, bridging hardware and software for next-generation datacenters and the edge.",
+          "Is a member of the MICRO and HPCA Halls of Fame, and several of the lab's outputs have been adopted by industry.",
+          "Was Program Chair of MICRO 2022 and General Chair of HPCA 2024, and sits on the Board of Directors of ACM SIGARCH.",
+          "Was a postdoctoral researcher at EPFL, after a PhD at UT Austin, an MSc at UCLA, and a BSc at Penn State.",
+          "Consulted for NVIDIA Research, and earlier worked as an engineer at Calix Networks and Lucent Technologies."
+        ],
+        "career": [
+          { "name": "The University of Edinburgh", "role": "Professor and Personal Chair\nDirector of EASE Lab", "current": true },
+          { "name": "EPFL", "role": "Postdoctoral Researcher", "current": false },
+          { "name": "NVIDIA Research", "role": "Consultant", "current": false, "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/5956267b-c903-4701-bdd6-91761869dd2c.svg" },
+          { "name": "The University of Texas at Austin", "role": "PhD", "current": false },
+          { "name": "University of California, Los Angeles", "role": "MSc", "current": false },
+          { "name": "Pennsylvania State University", "role": "BSc", "current": false, "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/c4235004-17f6-460c-bd63-ec7de63e2e81.svg" }
+        ],
+        "talk": {
+          "keywords": ["Serverless Computing", "Function-as-a-Service", "Cloud Systems"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
     }
   ],
   "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
@@ -139,6 +336,7 @@
   "logos": {
     "Netflix": "brand/orgs/netflix.svg",
     "HERE Technologies": "brand/orgs/here.svg",
-    "IEEE": "brand/orgs/ieee.svg"
+    "IEEE": "brand/orgs/ieee.svg",
+    "SenticNet": "brand/orgs/senticnet.png"
   }
 }

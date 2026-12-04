@@ -5,6 +5,8 @@ export interface Organization {
   logo: string | null;
   /** Role there, from the API or data/roles.json. */
   role?: string;
+  /** Explicit appointment status for featured career entries. */
+  current?: boolean;
 }
 
 export interface SpeakerSummary {
@@ -19,6 +21,8 @@ export interface SpeakerSummary {
   photo: string | null;
   career: Organization[];
   talk?: string;
+  /** Per-speaker size of the institution seal on the portrait (1 by default). */
+  sealScale?: number;
 }
 
 export interface SpeakersData {
@@ -28,7 +32,12 @@ export interface SpeakersData {
 }
 
 export interface NewSpeakerData {
-  speaker: SpeakerSummary & { intro: string; highlights: string[] };
+  speaker: SpeakerSummary & {
+    intro: string;
+    highlights: string[];
+    /** Photo for the square Story reveal, shown at its base scale. */
+    storyRevealPhoto?: string;
+  };
   talk: {
     title: string;
     date: string;

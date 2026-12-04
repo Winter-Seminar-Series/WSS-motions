@@ -176,11 +176,14 @@ const keylines = [
   { inset: 178.31 * ART, radius: 84.56 * ART, gapEnd: 1240.77 * ART, stroke: 7.53 * ART },
 ];
 /** The bottom lines stop short of the sponsor row on the closing scene. */
-const sponsorGapEnd = 430.5 * ART;
+const sponsorGapEnd = 399 * ART;
 /** The two slashes either side of the masthead, relative to the outer top line. */
 const slashes = { x: [1209.67 * ART, 1231.75 * ART], top: (124.42 - 156.95) * ART, dx: 43.17 * ART, dy: 74.78 * ART, stroke: 6.67 * ART };
-/** The sponsor row, APK included (presenter-sponsors.svg is the footer of اطلاع رسانی-1.svg: x 440-3190, y 3340-3560). */
-const sponsorRow = { width: 2750 * ART, height: 220 * ART, above: (3469.92 - 3340) * ART };
+/**
+ * The sponsor row, APK and TAPSI included (presenter-sponsors.svg is the footer of Speackers.svg, x 1837-4650,
+ * y 3364.29-3584.29; the same row as اطلاع رسانی-1.svg's x 440-3190 footer, shifted by 1400, 24.29).
+ */
+const sponsorRow = { width: 2813 * ART, height: 220 * ART, above: (3469.92 - 3340) * ART };
 
 // The mountain edge of the website's headers (wss-sharif.ir `.edge-bottom` / `.edge-top`): one tile is
 // 1121.5 × 466.9 units, laid 2.4018 times as wide as it is tall. Drawn as unfilled cream lines: the mountain

@@ -138,6 +138,9 @@ const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
   const L = useFrameLayout();
   const { speaker } = data;
   const size = L.pick(420, 476);
+  const revealPhoto = L.story ? speaker.storyRevealPhoto : undefined;
+  const width = L.pick(size, Math.round(size * 0.84));
+  const zoom = revealPhoto ? 1 : mix(ramp(frame, 0, frames), 1.16, 1.02);
   const wipe = ramp(frame, 6, 34, easeInOut);
   const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
   const inner = ramp(frame, 22, 26);
@@ -146,7 +149,7 @@ const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
       <PresenterTab text={scene.kicker ?? "Featured speaker"} style={motion} />
       <div style={{ ...presenterGlass, padding: L.pick(36, 34), display: "flex", flexDirection: "column", alignItems: "center", gap: L.pick(26, 20), ...motion }}>
         <div style={{ clipPath: `inset(${(1 - wipe) * 100}% 0 0 0 round 24px)` }}>
-          <SpeakerIdentity speaker={speaker} size={size} width={L.pick(size, Math.round(size * 0.84))} zoom={mix(ramp(frame, 0, frames), 1.16, 1.02)} />
+          <SpeakerIdentity speaker={revealPhoto ? { ...speaker, photo: revealPhoto } : speaker} size={size} width={width} zoom={zoom} sealScale={L.pick(0.8, 1)} />
         </div>
         <div style={{ ...presenterTitle, fontSize: L.pick(84, 70) * (speaker.name.length > 18 ? 0.82 : 1), lineHeight: 1.02, textAlign: "center" }}>
           <Rise text={speaker.name} frame={frame} delay={20} stagger={5} duration={frames} />
@@ -225,6 +228,8 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
   const tile = Math.round(L.pick(104, 80) * fit);
   const rowGap = Math.round(L.pick(22, 16) * fit);
   const pad = Math.round(L.pick(20, 16) * fit);
+  // A role with a line break (a title, then a unit) stays in the same row, with its type set smaller to fit.
+  const twoRow = (role?: string) => !!role && role.includes(String.fromCharCode(10));
   const rowH = tile + pad * 2;
   const line = interpolate(frame, [8, 8 + steps.length * 7 + 10], [0, 1], { ...clamp, easing: easeInOut });
   const current = (name: string) => name === speaker.institution || speaker.organization.startsWith(name);
@@ -255,7 +260,7 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
           );
         })}
         {steps.map((step, i) => {
-          const now = current(step.name);
+          const now = step.current ?? current(step.name);
           const p = land(frame, 10 + i * 7, 140);
           return (
             <div key={i} style={{ ...presenterGlass, height: rowH, padding: pad, display: "flex", alignItems: "center", gap: 26, ...enterExit(frame, frames, { delay: 8 + i * 7, exitLead: (steps.length - 1 - i) * 2, distance: 60 }) }}>
@@ -263,7 +268,7 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ ...presenterTitle, fontSize: Math.round(L.pick(38, 32) * Math.max(0.85, fit)), letterSpacing: "-0.015em", lineHeight: 1.1 }}>{step.name}</div>
                 {(step.role ?? (now ? speaker.role : undefined)) && (
-                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: Math.round(L.pick(24, 21) * Math.max(0.9, fit)), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
+                  <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: Math.round(L.pick(24, 21) * Math.max(0.9, fit) * (twoRow(step.role) ? 0.85 : 1)), lineHeight: 1.15, color: maroon(0.75), marginTop: 4, ...(twoRow(step.role) ? { whiteSpace: "pre-line" } : { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }), opacity: ramp(frame, 14 + i * 7, 18) }}>{step.role ?? speaker.role}</div>
                 )}
               </div>
               {now && <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 18, opacity: ramp(frame, 36, 18) }}>Now</div>}
