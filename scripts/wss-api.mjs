@@ -45,12 +45,20 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
     if (!events.has(eventId)) events.set(eventId, getSessions('seminar', eventId));
     return events.get(eventId);
   }
+  const tables = new Map();
+  function roundTablesOf(eventId) {
+    if (!tables.has(eventId)) tables.set(eventId, getSessions('round-table', eventId));
+    return tables.get(eventId);
+  }
   const picks = sources.featured;
   if (!Array.isArray(picks) || !picks.length) throw new Error('data/sources.json needs a non-empty "featured" list of speakers');
-  const [archive, panels, event, ...seminarLists] = await Promise.all([
+  const tablePicks = sources.roundTables ?? [];
+  if (!Array.isArray(tablePicks)) throw new Error('data/sources.json "roundTables" must be a list');
+  const [archive, panels, event, tableLists, ...seminarLists] = await Promise.all([
     seminars(sources.speakers.eventId),
-    getSessions('round-table', sources.speakers.eventId),
+    roundTablesOf(sources.speakers.eventId),
     getEvent(sources.speakers.eventId),
+    Promise.all(tablePicks.map((pick) => (pick?.manual ? [] : roundTablesOf(pick?.eventId)))),
     ...picks.map((pick) => (pick?.manual ? [] : seminars(pick?.eventId))),
   ]);
   if (!archive.length) throw new Error('The selected edition has no seminar speakers');
@@ -96,15 +104,129 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
       roundTables: panels.map((p) => ({ title: p.sub_event.name.trim(), speakers: p.speakers.map(toSpeaker) })),
     },
     featured,
+    roundTables: tablePicks.map((pick, i) => toRoundTable(pick, tableLists[i], i)),
   };
   applyCareerOverrides(content, sources);
   applyCareerRoles(content, roles);
   featured.forEach((data, i) => applySpeakerEdits(data, picks[i].edits ?? {}, sources));
+  content.roundTables.forEach((table, i) => applyRoundTableEdits(table, tablePicks[i], sources));
   return content;
 }
 
-const everyone = ({ speakersData, featured }) =>
-  [...speakersData.speakers, ...speakersData.roundTables.flatMap((table) => table.speakers), ...featured.map((f) => f.speaker)];
+const everyone = ({ speakersData, featured, roundTables = [] }) =>
+  [...speakersData.speakers, ...speakersData.roundTables.flatMap((table) => table.speakers), ...featured.map((f) => f.speaker), ...roundTables.flatMap((t) => t.panelists)];
+
+const ROUND_TABLE_SCENES = ['intro', 'panel', 'reveal', 'background', 'topic', 'cta'];
+
+/**
+ * A round table from `sources.roundTables[]`: the API session whose name matches `title` (or the event's only one),
+ * its panelists in API order. `manual: true` builds it from `edits` and `panelists` alone.
+ */
+function toRoundTable(pick, list, i) {
+  if (!pick || typeof pick !== 'object') throw new Error(`Round table ${i + 1} is not an object`);
+  const lower = (s) => s.trim().toLowerCase();
+  let item = null;
+  if (!pick.manual) {
+    item = typeof pick.title === 'string'
+      ? list.find((t) => lower(t.sub_event.name) === lower(pick.title))
+      : list.length === 1 ? list[0] : null;
+    if (!item) throw new Error(`No round table ${pick.title ? `"${pick.title}"` : '(give a "title")'} in event ${pick.eventId}; tables there: ${list.map((t) => `"${t.sub_event.name.trim()}"`).join(', ') || 'none'}`);
+  }
+  const sub = item?.sub_event ?? { name: pick.title ?? '', date: '', starting_time: '00:00:00', ending_time: '00:00:00', venue: 'V', description: '' };
+  const title = sub.name.trim();
+  const slug = pick.slug ?? speakerSlug(title).split('-').slice(0, 3).join('-');
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) throw new Error(`Invalid round table slug for "${title}"`);
+  const durations = pick.durations ?? null;
+  if (durations != null && (typeof durations !== 'object' || Object.entries(durations).some(([k, v]) => !ROUND_TABLE_SCENES.includes(k) || !(typeof v === 'number' && v > 0)))) {
+    throw new Error(`Invalid durations for round table ${slug}: seconds by scene type (${ROUND_TABLE_SCENES.join(', ')})`);
+  }
+  const people = item ? item.speakers.map(toSpeaker) : (pick.panelists ?? []).map((name, id) => ({ id: id + 1, name, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' }));
+  if (!people.length) throw new Error(`Round table ${slug} has no panelists`);
+  const slugs = new Set();
+  return {
+    slug,
+    durations,
+    kicker: typeof pick.kicker === 'string' ? pick.kicker : null,
+    title,
+    abstract: sub.description.replace(/\s+/g, ' ').trim(),
+    points: [],
+    date: sub.date,
+    start: sub.starting_time.slice(0, 5),
+    end: sub.ending_time.slice(0, 5),
+    mode: sub.venue === 'P' ? 'In-person' : 'Online',
+    venue: null,
+    panelists: people.map((p) => {
+      const own = speakerSlug(p.name);
+      if (slugs.has(own)) throw new Error(`Panelist listed twice in ${slug}: ${p.name}`);
+      slugs.add(own);
+      return { ...p, slug: own, scientific: [], industrial: [] };
+    }),
+  };
+}
+
+/** Academic organizations go under the scientific background when a panelist's background is derived from their career. */
+const ACADEMIC = /universit|institut|college|school|academ|polytechn|\b(epfl|eth|mit|ipm|kaist|caltech|cnrs|inria)\b|research (center|centre)/i;
+
+/**
+ * Editorial details of a round table (`sources.roundTables[]`): `edits` {title, abstract, points (the abstract as short
+ * points for the topic scene), date, start, end, mode, venue} over the API session, and `people` by name: speaker edits (role, organization, institution, photo, orgLogo,
+ * sealScale) and the two background lists shown on the panelist's own video, `scientific` and `industrial`. An entry
+ * is "Label: Title @ Place" or { label, title, place, logo }. A panelist without either list gets them from their
+ * career: academic organizations scientific, the rest industrial.
+ */
+function applyRoundTableEdits(table, pick, { logos = {} }) {
+  const lower = (s) => s.trim().toLowerCase();
+  const localLogos = new Map(Object.entries(logos).map(([n, path]) => [lower(n), path]));
+  const media = (value) => {
+    if (value == null || value === '') return null;
+    if (typeof value !== 'string') throw new Error('Invalid media value in round table edits');
+    return /^https?:\/\//.test(value) ? mediaUrl(value) : value;
+  };
+  for (const [key, value] of Object.entries(pick.edits ?? {})) {
+    if (key === 'points') {
+      // The abstract as short points for the topic scene.
+      if (!Array.isArray(value) || value.some((k) => typeof k !== 'string' || !k.trim())) throw new Error(`Invalid points for round table ${table.slug}`);
+      table.points = value.map((k) => k.trim());
+      continue;
+    }
+    if (!['title', 'abstract', 'date', 'start', 'end', 'mode', 'venue'].includes(key)) throw new Error(`Unknown round table edit: ${key}`);
+    table[key] = String(value).trim();
+  }
+  if (!table.title) throw new Error(`Round table ${table.slug} needs a title (edits.title)`);
+  const people = pick.people ?? {};
+  for (const name of Object.keys(people)) {
+    if (!name.startsWith('$') && !table.panelists.some((p) => lower(p.name) === lower(name))) throw new Error(`Round table ${table.slug} edits someone not on the panel: ${name}`);
+  }
+  const known = new Map();
+  for (const p of table.panelists) for (const o of [{ name: p.institution, logo: p.orgLogo }, ...p.career]) if (o.name && o.logo && !known.has(lower(o.name))) known.set(lower(o.name), o.logo);
+  const logoOf = (place) => (place ? known.get(lower(place)) ?? localLogos.get(lower(place)) ?? null : null);
+  const entry = (e) => {
+    if (typeof e === 'string') {
+      const [head, place] = e.split(/\s+@\s+/);
+      const colon = head.indexOf(':');
+      e = colon > 0 ? { label: head.slice(0, colon), title: head.slice(colon + 1), place } : { title: head, place };
+    }
+    if (!e || typeof e.title !== 'string' || !e.title.trim()) throw new Error(`Invalid background entry in round table ${table.slug}`);
+    const place = typeof e.place === 'string' && e.place.trim() ? e.place.trim() : null;
+    return { label: typeof e.label === 'string' && e.label.trim() ? e.label.trim() : null, title: e.title.trim(), place, logo: e.logo !== undefined ? media(e.logo) : logoOf(place) };
+  };
+  for (const p of table.panelists) {
+    const edits = Object.entries(people).find(([name]) => lower(name) === lower(p.name))?.[1] ?? {};
+    for (const key of ['role', 'organization', 'institution']) if (typeof edits[key] === 'string') p[key] = edits[key].trim();
+    for (const key of ['photo', 'orgLogo']) if (edits[key] !== undefined) p[key] = media(edits[key]);
+    if (typeof edits.sealScale === 'number' && edits.sealScale > 0) p.sealScale = edits.sealScale;
+    if (edits.scientific != null || edits.industrial != null) {
+      for (const key of ['scientific', 'industrial']) {
+        if (edits[key] != null && !Array.isArray(edits[key])) throw new Error(`Invalid ${key} background for ${p.name}`);
+        p[key] = (edits[key] ?? []).map(entry);
+      }
+    } else {
+      const steps = p.career.map((o) => ({ label: null, title: o.role ?? o.name, place: o.role ? o.name : null, logo: o.logo ?? logoOf(o.name) }));
+      p.scientific = steps.filter((s, i) => ACADEMIC.test(p.career[i].name));
+      p.industrial = steps.filter((s, i) => !ACADEMIC.test(p.career[i].name));
+    }
+  }
+}
 
 /** Composition-safe ID from a name: "Karl Friston" -> "karl-friston". */
 export const speakerSlug = (name) =>

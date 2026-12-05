@@ -6,6 +6,7 @@
  *   node scripts/render.mjs              every template, both formats
  *   node scripts/render.mjs Speaker      one template (Speakers | Speaker | Poster); Speaker renders every featured speaker
  *   node scripts/render.mjs Speaker-karl-friston   one featured speaker, both formats
+ *   node scripts/render.mjs Roundtable-ai-revolution   one round table: the whole panel and every panelist
  *   node scripts/render.mjs Poster-Post  one composition
  *
  * H.264 + AAC, yuv420p and faststart: what Instagram and Telegram take without re-encoding the picture badly.
@@ -20,7 +21,7 @@ import sources from '../data/sources.json' with { type: 'json' };
 import roles from '../data/roles.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATES = { Speakers: 105, Speaker: 100, Poster: 105 }; // cover frame of each
+const TEMPLATES = { Speakers: 105, Speaker: 100, Roundtable: 100, Poster: 105 }; // cover frame of each
 const FORMATS = ['Story', 'Post'];
 
 const args = process.argv.slice(2);
@@ -35,7 +36,11 @@ try {
   process.exit(1);
 }
 // Speaker has one pair per featured speaker (data/sources.json → featured), named Speaker-<slug>-<format>.
-const compositions = (t) => (t === 'Speaker' ? content.featured.map((f) => `Speaker-${f.slug}`) : [t]);
+// Roundtable has, per table, a whole-panel pair (Roundtable-<slug>) and one per panelist (Roundtable-<slug>-<panelist>).
+const compositions = (t) =>
+  t === 'Speaker' ? content.featured.map((f) => `Speaker-${f.slug}`)
+    : t === 'Roundtable' ? content.roundTables.flatMap((r) => [`Roundtable-${r.slug}`, ...r.panelists.map((p) => `Roundtable-${r.slug}-${p.slug}`)])
+      : [t];
 const ids = Object.keys(TEMPLATES)
   .flatMap((t) => compositions(t).flatMap((c) => FORMATS.map((f) => `${c}-${f}`)))
   .filter((id) => !filter || id === filter || id.startsWith(`${filter}-`));

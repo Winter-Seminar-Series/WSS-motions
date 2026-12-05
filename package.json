@@ -14,6 +14,7 @@
     "render": "node scripts/render.mjs",
     "render:speakers": "node scripts/render.mjs Speakers",
     "render:speaker": "node scripts/render.mjs Speaker",
+    "render:roundtable": "node scripts/render.mjs Roundtable",
     "render:poster": "node scripts/render.mjs Poster",
     "build": "npm run music && npm run render"
   },

@@ -324,7 +324,40 @@
       "music": { "style": "drive", "bpm": 120 }
     }
   ],
-  "$careers": "Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
+  "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `durations` (seconds by scene type) retimes the template.",
+  "roundTables": [
+    {
+      "eventId": 10,
+      "title": "AI Revolution: Shaping the Next Era of Computer Science and Engineering in Education and Industry",
+      "slug": "ai-revolution",
+      "edits": {
+        "points": [
+          "How AI is reshaping computer science and engineering, in the classroom and the workplace",
+          "New approaches to teaching",
+          "The ethical challenges of AI in education",
+          "The skills students need to thrive in an AI-driven world"
+        ]
+      },
+      "people": {
+        "Yahya Tabesh": {
+          "scientific": [
+            "BSc: Computer Engineering @ Sharif University of Technology",
+            "MSc: Mathematics @ Sharif University of Technology",
+            "PhD: Mathematics @ Pierre and Marie Curie University (UPMC)",
+            "A Degree in Applied Mathematics (1977) @ Syracuse University"
+          ],
+          "industrial": [
+            "Visiting Professor @ Stanford University",
+            "Senior Fellow @ University of California, Berkeley",
+            "Director of the Computing Center @ Sharif University of Technology",
+            "Founder and Director of the Algorithms and Problem Solving Lab @ Sharif University of Technology",
+            "Academic Expert for LLM Math Data @ Magnit"
+          ]
+        }
+      }
+    }
+  ],
+  "$careers":"Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
   "careers": {
     "Sina Asadallahi": [
       "Facebook",

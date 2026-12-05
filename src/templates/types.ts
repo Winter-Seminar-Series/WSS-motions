@@ -50,6 +50,36 @@ export interface NewSpeakerData {
   };
 }
 
+/** One line of a panelist's background: "MSc: Electrical Engineering" over "University of Oklahoma". */
+export interface BackgroundEntry {
+  label: string | null;
+  title: string;
+  place: string | null;
+  logo: string | null;
+}
+
+export interface Panelist extends SpeakerSummary {
+  slug: string;
+  scientific: BackgroundEntry[];
+  industrial: BackgroundEntry[];
+}
+
+/** A round table from sources.roundTables, mapped from the WSS API. */
+export interface RoundtableData {
+  slug: string;
+  kicker: string | null;
+  title: string;
+  abstract: string;
+  /** The abstract as short points for the topic scene; empty: its sentences. */
+  points: string[];
+  date: string;
+  start: string;
+  end: string;
+  mode: string;
+  venue: string | null;
+  panelists: Panelist[];
+}
+
 export interface Edition {
   number: string;
   name: string;

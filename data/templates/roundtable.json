@@ -1,0 +1,20 @@
+{
+  "$comment": "Scientific round table. `overall` is the whole panel; `individual` spotlights one panelist (one video each). Panel and topic come from the API via data/sources.json → roundTables. Durations are seconds (multiples of 0.625, one beat at 96 BPM). `sections` are the two background headings of a panelist's video, in the artwork's wording.",
+  "video": { "fps": 30, "bpm": 96 },
+  "backgroundOverlayOpacity": 0,
+  "heading": "Round Table",
+  "sections": { "scientific": "Scientific Background", "industrial": "Industrial Background" },
+  "overall": [
+    { "type": "intro", "duration": 4.375, "kicker": "11th WSS · Scientific Round Table", "title": ["Scientific", "Round Table"] },
+    { "type": "panel", "duration": 7.5 },
+    { "type": "topic", "duration": 10 },
+    { "type": "cta", "duration": 5, "kicker": "Join the round table", "title": ["Register now"] }
+  ],
+  "individual": [
+    { "type": "intro", "duration": 3.75, "kicker": "11th WSS · Scientific Round Table", "title": ["Meet our", "panelist"] },
+    { "type": "panel", "duration": 4.375 },
+    { "type": "reveal", "duration": 5, "kicker": "Panelist" },
+    { "type": "background", "duration": 12.5 },
+    { "type": "cta", "duration": 5, "kicker": "Join the round table", "title": ["Register now"] }
+  ]
+}

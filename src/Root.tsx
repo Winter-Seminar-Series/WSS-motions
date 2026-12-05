@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Folder, getInputProps } from "remotion";
-import type { NewSpeakerData } from "./templates/types";
+import type { NewSpeakerData, RoundtableData } from "./templates/types";
+import { Roundtable, RoundtableProps, roundtableDefaults, roundtableTimeline } from "./templates/Roundtable";
 import { loadFonts } from "./fonts";
 import { FORMATS, FormatName } from "./format";
 import { Poster, posterDefaults, posterTimeline } from "./templates/Poster";
@@ -24,6 +25,27 @@ function speakerProps(data: NewSpeakerData, slug: string, durations: Record<stri
   const scenes = config.scenes.map((s) => (durations[s.type] ? { ...s, duration: durations[s.type] } : s));
   return { config: { ...config, scenes }, speakerData: data, music: `music/speaker-${slug}.wav` };
 }
+
+/**
+ * Round tables from data/sources.json → roundTables: per table one whole-panel pair and one pair per panelist.
+ * With `durations` (seconds by scene type) a table takes its own scene lengths in both cuts.
+ */
+type Table = RoundtableData & { durations: Record<string, number> | null };
+const roundTables: { slug: string; cuts: { id: string; name: string; props: RoundtableProps }[] }[] =
+  (getInputProps() as { roundTables?: Table[] }).roundTables?.map(({ durations, ...table }) => {
+    const { config } = roundtableDefaults;
+    const retime = (scenes: typeof config.overall) => scenes.map((s) => (durations?.[s.type] ? { ...s, duration: durations[s.type] } : s));
+    const props = (focus: string | null): RoundtableProps => ({
+      ...roundtableDefaults,
+      config: { ...config, overall: retime(config.overall), individual: retime(config.individual) },
+      table,
+      focus,
+    });
+    return {
+      slug: table.slug,
+      cuts: [{ id: `Roundtable-${table.slug}`, name: "Overall", props: props(null) }, ...table.panelists.map((p) => ({ id: `Roundtable-${table.slug}-${p.slug}`, name: p.slug, props: props(p.slug) }))],
+    };
+  }) ?? [{ slug: "missing", cuts: [{ id: "Roundtable-missing", name: "Overall", props: roundtableDefaults }] }];
 
 /**
  * Every template in both formats: `<Template>-Story` (1080×1920) and `<Template>-Post` (1080×1350).
@@ -59,6 +81,28 @@ export const RemotionRoot: React.FC = () => (
               fps={speakerDefaults.config.video.fps}
               {...FORMATS[f]}
             />
+          ))}
+        </Folder>
+      ))}
+    </Folder>
+    <Folder name="Roundtable">
+      {roundTables.map(({ slug, cuts }) => (
+        <Folder key={slug} name={slug}>
+          {cuts.map(({ id, name, props }) => (
+            <Folder key={id} name={name}>
+              {formats.map((f) => (
+                <Composition
+                  key={f}
+                  id={`${id}-${f}`}
+                  component={Roundtable}
+                  defaultProps={props}
+                  calculateMetadata={({ props }) => ({ durationInFrames: roundtableTimeline(props).total })}
+                  durationInFrames={roundtableTimeline(props).total}
+                  fps={roundtableDefaults.config.video.fps}
+                  {...FORMATS[f]}
+                />
+              ))}
+            </Folder>
           ))}
         </Folder>
       ))}
