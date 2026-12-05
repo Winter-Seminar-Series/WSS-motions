@@ -3,9 +3,9 @@ import { presenterColors } from "../brand/presentations";
 import { LogoTile, Portrait } from "./Brand";
 import type { SpeakerSummary } from "../templates/types";
 
-/** The presenter-card portrait with its inset institution seal. */
-export const SpeakerIdentity: React.FC<{ speaker: SpeakerSummary; size: number; width?: number; zoom?: number }> = ({ speaker, size, width = size, zoom = 1 }) => {
-  const edge = Math.min(width, size);
+/** The presenter-card portrait with its inset institution seal. `radius` rounds the corners (24px by default). */
+export const SpeakerIdentity: React.FC<{ speaker: SpeakerSummary; size: number; width?: number; zoom?: number; radius?: number; sealScale?: number }> = ({ speaker, size, width = size, zoom = 1, radius = 24, sealScale = 1 }) => {
+  const edge = Math.min(width, size) * sealScale * (speaker.sealScale ?? 1); // `sealScale` shrinks the seal and its band together
   const badge = Math.round(edge * 0.25);
   const bandHeight = Math.round(edge * 0.33);
   const inset = Math.round((bandHeight - badge) / 2);
@@ -13,9 +13,9 @@ export const SpeakerIdentity: React.FC<{ speaker: SpeakerSummary; size: number; 
   const institution = speaker.institution || speaker.organization;
   return (
     <div style={{ position: "relative", width, height: size, flexShrink: 0 }}>
-      <Portrait src={speaker.photo} name={speaker.name} size={size} radius={24} zoom={zoom} style={{ width, boxShadow: "0 0 0 2px #F9EFD17A, 0 8px 20px #2A0F0B45" }} />
+      <Portrait src={speaker.photo} name={speaker.name} size={size} radius={radius} zoom={zoom} style={{ width, boxShadow: "0 0 0 2px #F9EFD17A, 0 8px 20px #2A0F0B45" }} />
       {institution && (
-        <div title={institution} style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 24 }}>
+        <div title={institution} style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: radius }}>
           <svg viewBox="0 0 100 52" preserveAspectRatio="none" width={edge * 0.59} height={bandHeight} style={{ position: "absolute", left: 0, bottom: 0 }} aria-hidden="true">
             <defs>
               <linearGradient id={bandGradient} x1="0" y1="0" x2="0" y2="1">

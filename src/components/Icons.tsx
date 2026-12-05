@@ -15,7 +15,9 @@ type IconName =
   | "globe"
   | "cap"
   | "building"
-  | "spark";
+  | "spark"
+  | "person"
+  | "quill";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   calendar: (
@@ -85,6 +87,19 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   building: <path d="M3 21V6h9v15M12 11h9v10H3M6.5 9h2M6.5 13h2M6.5 17h2M15.5 14h2M15.5 17.5h2" />,
   spark: <path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3" />,
+  // The round-table cards' name and role marks: a bust, and a quill (the feather pen of the artwork).
+  person: (
+    <>
+      <circle cx="12" cy="7.5" r="4" fill="currentColor" />
+      <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5Z" fill="currentColor" />
+    </>
+  ),
+  quill: (
+    <>
+      <path d="M20 3.5C12.5 4 7 9.5 6 17.5c4.5-.5 8.5-3 10.5-6.5l-3.5.5 4.5-3C18.5 6.5 19.5 5 20 3.5Z" fill="currentColor" fillOpacity={0.35} />
+      <path d="M4 20.5 13 11.5" />
+    </>
+  ),
 };
 
 export const Icon: React.FC<{ name: IconName; size?: number; color?: string; stroke?: number; style?: React.CSSProperties }> = ({

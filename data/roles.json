@@ -1,0 +1,21 @@
+{
+  "$comment": "Roles the API's career entries lack: by speaker, then by organization as named in their career (after any `careers` correction in sources.json). An API role, once the backend has one, takes precedence. Keep a source for each role so it can be checked; confirm with the speaker before publishing, then fix the backend and remove the entry.",
+  "Alex Lamb": {
+    "Johns Hopkins University": {
+      "role": "B.Sc. Computer Science and Applied Math & Statistics",
+      "source": "https://sites.google.com/view/alexmlamb"
+    },
+    "Mila - Quebec AI Institute": {
+      "role": "Ph.D. student",
+      "source": "https://mila.quebec/en/directory/alex-lamb"
+    },
+    "Google": {
+      "role": "Research intern, Google Brain Tokyo",
+      "source": "https://sites.google.com/view/alexmlamb"
+    },
+    "Amazon": {
+      "role": "Applied scientist",
+      "source": "https://sites.google.com/view/alexmlamb"
+    }
+  }
+}

@@ -38,6 +38,7 @@ export function Shell<S extends SceneBase>({
   style,
   brandFrame,
   stillBackground = false,
+  backgroundBlurScale = 1,
 }: {
   timeline: Timeline<S>;
   looks: (scene: S) => Look;
@@ -53,6 +54,8 @@ export function Shell<S extends SceneBase>({
   brandFrame?: React.ReactNode;
   /** Hold the mountain and the W at one size and place: no camera push or drift. */
   stillBackground?: boolean;
+  /** Scales only the key art's blur; the sky tint and contrast still follow the scene's look. */
+  backgroundBlurScale?: number;
 }) {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -63,7 +66,7 @@ export function Shell<S extends SceneBase>({
 
   return (
     <AbsoluteFill style={{ background: palette.maroon, overflow: "hidden", ...style }}>
-      <Scenery look={look} draw={draw} image={backgroundImage} contrast={contrast} still={stillBackground} />
+      <Scenery look={{ ...look, blur: look.blur * backgroundBlurScale }} draw={draw} image={backgroundImage} contrast={contrast} still={stillBackground} />
       <AbsoluteFill style={{ background: "var(--wss-blurred-sky, transparent)", opacity: interpolate(look.blur, [0, LOOKS.glass.blur], [0, blurredBackgroundOverlayOpacity], clamp), pointerEvents: "none" }} />
       <Snow intensity={0.6 + 0.4 * (1 - look.dim)} />
       {timeline.slots.map((slot) => (

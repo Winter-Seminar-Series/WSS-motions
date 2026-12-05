@@ -6,7 +6,7 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Template | Content | Compositions |
 | --- | --- | --- |
 | Speakers | A look back at the 10th WSS: seminar speakers, round tables, institutions | `Speakers-Story`, `Speakers-Post` |
-| Speaker | Featured speaker, biography, career, talk, registration | `Speaker-Story`, `Speaker-Post` |
+| Speaker | Featured speaker, biography, career, talk, registration. One pair per featured speaker | `Speaker-<slug>-Story`, `Speaker-<slug>-Post` (e.g. `Speaker-karl-friston-Story`) |
 | Poster | Poster competition promotional scenes | `Poster-Story`, `Poster-Post` |
 | Discount | Special-discount promo with the registration code | `Discount-Story`, `Discount-Post` |
 | PosterReveal | The event poster building itself up, ending on the poster (1080×1528); layers from `npm run poster:layers` | `PosterReveal` |
@@ -28,13 +28,19 @@ Activate `.venv` in each shell before running music/build commands. JavaScript v
 ```bash
 npm run studio            # fetch API content into memory, then open Studio
 npm run render            # fetch fresh API content, render all videos and covers
-npm run render:speaker    # one template, both formats (also :speakers, :poster, :discount, :poster-reveal)
+npm run render:speaker    # one template, both formats (also :speakers, :poster, :discount, :poster-reveal); Speaker renders every featured speaker
+node scripts/render.mjs Speaker-karl-friston   # one featured speaker, both formats
 node scripts/render.mjs Poster-Post   # one composition
 npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster, :discount, :poster-reveal)
 npm run build             # synthesize music, then render all videos
 npm run typecheck
 npm test                  # API and animation regression checks; no external network needed
 ```
+
+Rendering is multicore by default: `remotion.config.ts` starts one render worker per logical CPU, capped at 8 (Remotion's own
+default is about half of them). Each worker is a headless Chrome tab, so on machines with little memory lower the
+`Config.setConcurrency(...)` value in `remotion.config.ts`. `--concurrency=<n>` overrides it for direct `remotion`
+CLI runs; `scripts/render.mjs` does not forward flags.
 
 Output videos and covers go into `out/`. On macOS, `remotion.config.ts` uses installed Google Chrome when
 available; elsewhere Remotion uses its default browser. Direct Remotion CLI commands require API props;
@@ -53,18 +59,22 @@ The music generator also queries the API for seminar and round-table page counts
 
 | Configuration | Purpose |
 | --- | --- |
-| `data/sources.json` | API base, event IDs, featured speaker selection, career logo corrections |
+| `data/sources.json` | API base, event IDs, featured speakers, career logo corrections |
 | `data/edition.json` | Branding and unpublished promotional edition details |
+| `data/roles.json` | Career roles the API lacks, each with its source |
 | `data/templates/*.json` | Scene timing and editorial copy |
 
 The API base defaults to `https://api.wss-sharif.com/api`; override it with `WSS_API` for another backend.
-Event IDs are `core_event.id`, not edition numbers. The selected speaker is currently Alex Lamb from event 10.
-His talk uses its actual API schedule. To announce another speaker, publish them and their seminar in the
-backend, change `speaker.eventId` and `speaker.name` in `data/sources.json`, then restart Studio or render.
-The introduction uses the first two sentences of the API biography. The only local correction is `careers` in
-`data/sources.json`: it replaces a person's career logos, in order. Each organization uses the API logo of any
+Event IDs are `core_event.id`, not edition numbers. Each talk uses its actual API schedule. To announce another
+speaker, publish them and their seminar in the backend, add an entry to `featured` in `data/sources.json`, then
+restart Studio or render.
+The introduction uses the first two sentences of the API biography. There are two local corrections. `careers` in
+`data/sources.json` replaces a person's career logos, in order. Each organization uses the API logo of any
 organization with that name, else a path under `public/` given in `logos` (such as `brand/orgs/netflix.svg`).
-Fix the backend too, then remove the correction.
+`data/roles.json` adds the role a person held at each career organization, which the API does not publish yet:
+by person, then by organization as named in their career, with a `source` URL for each so it can be checked.
+The Speaker career scene shows it under the organization. A person or organization missing from the API content
+stops the command. Confirm roles with the speaker before publishing. Fix the backend too, then remove the correction.
 
 The API currently publishes editions 1–10 and has no endpoint for poster competition rules, awards, eligibility,
 or submission deadlines. The 11th-edition branding and poster promotional copy remain local editorial
@@ -80,7 +90,7 @@ Regenerate music after seminar or round-table page counts change so the score ma
 
 The Speakers recap presents the previous edition in Raleway with the current edition's layered mountain art and
 maroon, terracotta and cream presenter-card palette. Its opening draws in the W before the title settles.
-The slash masthead and diamond Presentations heading come from `presenter.svg`. Seminar cards place the
+The slash masthead and diamond Presentations heading come from `references/presenter.svg`. Seminar cards place the
 institution seal on the portrait and group the role and organization in an inset below the speaker's name.
 Career logos wrap in API order. Each round table shows all its panelists together, followed by the
 institutions scene. The opening and closing use the event date from the API.
@@ -91,16 +101,18 @@ Brand artwork, fonts, footage, and generated music are project assets. API speak
 scripts/wss-api.mjs         validates API content, maps it to in-memory props
 scripts/studio.mjs          fetches content and launches Studio
 scripts/render.mjs          fetches content and renders MP4s/covers
-music/compose.py            synthesizes music using the live seminar count
+music/compose.py            synthesizes the Speakers and Poster music (Speakers uses the live seminar count)
+music/speaker.py            synthesizes the Speaker music (its own score and engine)
 src/Root.tsx                every template × format
-src/timeline.ts             scene timing (music/compose.py mirrors it)
-src/templates/              Speakers, Speaker, Poster, Discount, PosterReveal
+src/timeline.ts             scene timing (both music scripts mirror it)
+src/templates/              Speakers, Speaker, Roundtable, Poster, Discount, PosterReveal
 src/components/             shared scenery, typography, glass panels, portraits
-public/brand/               artwork extracted from this_year_background_theme.svg
+public/brand/               artwork extracted from references/this_year_background_theme.svg
+references/                 picture and design references (only the key art and palette are tracked)
 public/clips/               poster-session footage
 ```
 
-**Design.** Palette from `pallete.pdf`: maroon `#62281E`, cream `#F9EFD1`, terracotta `#A2614A`, ice `#BBCCD9`.
+**Design.** Palette from `references/pallete.pdf`: maroon `#62281E`, cream `#F9EFD1`, terracotta `#A2614A`, ice `#BBCCD9`.
 Type is Manrope (the website's face) with JetBrains Mono for labels; both are SIL OFL. The background is the real
 key art taken apart, so the W draws itself between the sky and the mountain, and the art blurs and darkens behind the
 glass scenes. On a story, everything important sits between y = 340 and 1580, clear of Instagram's own overlays.
@@ -109,7 +121,17 @@ glass scenes. On a story, everything important sits between y = 340 and 1580, cl
 `opacity`, `filter` or `mix-blend-mode` on an ancestor of a `<Glass>` panel: the panel turns clear. Animate the
 panel itself (`enterExit()` returns styles for exactly that).
 
-**Music.** `music/compose.py` (numpy/scipy) builds each track from felt piano, pads, sub bass, drums, plucks and
+**Music.** `music/compose.py` (Speakers, Poster) and `music/speaker.py` (Speaker) are separate, self-contained
+scripts, so changing one score never touches the other. Both (numpy/scipy) build each track from felt piano, pads, sub bass, drums, plucks and
 bells, with risers into reveals, impacts on key cuts, whooshes on the others, a bell as each card lands, sidechain
 pumping, a convolution reverb, and mastering to −15 LUFS with a −1 dBFS ceiling. It is all original synthesis: no
 samples, so nothing to license.
+
+## Editing the featured speakers
+
+`data/sources.json` → `featured` is a list. Each entry picks a person (`eventId` + `name`) from the WSS API and gets its
+own folder under Speaker in Studio, named after the person (`Karl Friston` → `karl-friston`). Each folder holds a Story
+and a Post composition. Speakers share the 60-second Speaker timeline and `speaker.wav`, unless an entry sets `durations` (seconds by scene type, multiples of 0.625). Then that speaker gets their own timing and `public/music/speaker-<slug>.wav`, which `npm run music:speaker` generates. Add an `edits` object to an entry to override
+anything: `role`, `organization`, `institution`, `bio`, `intro`, `photo`, `orgLogo` (URL or path under `public/`),
+`highlights`, `career` (names or `{name, logo}`) and `talk` (`title`, `date`, `start`, `end`, `mode`, `abstract`).
+Set `"manual": true` to define a speaker that is not in the API at all (name + `edits.talk.title` are required).

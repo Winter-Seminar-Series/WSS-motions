@@ -3,6 +3,10 @@
 export interface Organization {
   name: string;
   logo: string | null;
+  /** Role there, from the API or data/roles.json. */
+  role?: string;
+  /** Explicit appointment status for featured career entries. */
+  current?: boolean;
 }
 
 export interface SpeakerSummary {
@@ -17,6 +21,8 @@ export interface SpeakerSummary {
   photo: string | null;
   career: Organization[];
   talk?: string;
+  /** Per-speaker size of the institution seal on the portrait (1 by default). */
+  sealScale?: number;
 }
 
 export interface SpeakersData {
@@ -26,7 +32,12 @@ export interface SpeakersData {
 }
 
 export interface NewSpeakerData {
-  speaker: SpeakerSummary & { intro: string; highlights: string[] };
+  speaker: SpeakerSummary & {
+    intro: string;
+    highlights: string[];
+    /** Photo for the square Story reveal, shown at its base scale. */
+    storyRevealPhoto?: string;
+  };
   talk: {
     title: string;
     date: string;
@@ -34,7 +45,39 @@ export interface NewSpeakerData {
     end: string;
     mode: string;
     abstract: string;
+    /** Topic chips under the abstract (edits.talk.keywords). */
+    keywords: string[];
   };
+}
+
+/** One line of a panelist's background: "MSc: Electrical Engineering" over "University of Oklahoma". */
+export interface BackgroundEntry {
+  label: string | null;
+  title: string;
+  place: string | null;
+  logo: string | null;
+}
+
+export interface Panelist extends SpeakerSummary {
+  slug: string;
+  scientific: BackgroundEntry[];
+  industrial: BackgroundEntry[];
+}
+
+/** A round table from sources.roundTables, mapped from the WSS API. */
+export interface RoundtableData {
+  slug: string;
+  kicker: string | null;
+  title: string;
+  abstract: string;
+  /** The abstract as short points for the topic scene; empty: its sentences. */
+  points: string[];
+  date: string;
+  start: string;
+  end: string;
+  mode: string;
+  venue: string | null;
+  panelists: Panelist[];
 }
 
 export interface Edition {
