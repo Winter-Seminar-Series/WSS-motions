@@ -8,6 +8,9 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Speakers | A look back at the 10th WSS: seminar speakers, round tables, institutions | `Speakers-Story`, `Speakers-Post` |
 | Speaker | Featured speaker, biography, career, talk, registration. One pair per featured speaker | `Speaker-<slug>-Story`, `Speaker-<slug>-Post` (e.g. `Speaker-karl-friston-Story`) |
 | Poster | Poster competition promotional scenes | `Poster-Story`, `Poster-Post` |
+| Discount | Special-discount promo with the registration code | `Discount-Story`, `Discount-Post` |
+| PosterReveal | The event poster building itself up, ending on the poster (1080×1528): the discount poster (code typed in) and the Telegram channel poster (theme written on). Layers from `npm run poster:layers` and `npm run poster:layers:channel` | `PosterReveal`, `PosterReveal-Channel` |
+| PosterReveal story | The channel poster as a registration story (1080×1920, ~29s): it opens on the poster's landscape, introduces WSS and its parts (seminars, Poster Session prize, Lab Lounge, dates) in the poster's own style, then builds the poster; content in `data/templates/poster-story.json`. To have someone else write the words: `npm run story:form` makes `out/poster-story-text.json` (just the words) to send them, `npm run story:import -- <filled.json>` reads it back | `PosterReveal-Channel-Story` |
 
 ## Setup
 
@@ -26,10 +29,10 @@ Activate `.venv` in each shell before running music/build commands. JavaScript v
 ```bash
 npm run studio            # fetch API content into memory, then open Studio
 npm run render            # fetch fresh API content, render all videos and covers
-npm run render:speaker    # one template, both formats (also :speakers, :poster); Speaker renders every featured speaker
+npm run render:speaker    # one template, both formats (also :speakers, :poster, :discount, :poster-reveal); Speaker renders every featured speaker
 node scripts/render.mjs Speaker-karl-friston   # one featured speaker, both formats
 node scripts/render.mjs Poster-Post   # one composition
-npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster)
+npm run music             # synthesize all soundtracks (also :speakers, :speaker, :poster, :discount, :poster-reveal)
 npm run build             # synthesize music, then render all videos
 npm run typecheck
 npm test                  # API and animation regression checks; no external network needed
@@ -103,7 +106,7 @@ music/compose.py            synthesizes the Speakers and Poster music (Speakers 
 music/speaker.py            synthesizes the Speaker music (its own score and engine)
 src/Root.tsx                every template × format
 src/timeline.ts             scene timing (both music scripts mirror it)
-src/templates/              Speakers, Speaker, Poster
+src/templates/              Speakers, Speaker, Roundtable, Poster, Discount, PosterReveal
 src/components/             shared scenery, typography, glass panels, portraits
 public/brand/               artwork extracted from references/this_year_background_theme.svg
 references/                 picture and design references (only the key art and palette are tracked)

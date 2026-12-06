@@ -1,0 +1,202 @@
+{
+  "$comment": "The Telegram channel poster as a registration story (ads on other pages): it opens on the poster's landscape and W, introduces WSS and each part of the event in the poster's own style (content from the channel post's caption), and ends by building the poster itself as in poster-reveal. `about` beats can repeat. In `lines`, **double asterisks** mark the bold words. Durations are seconds (multiples of 0.625, one beat at 96 BPM); run `npm run music:poster-story` after changing them.",
+  "video": {
+    "fps": 30,
+    "bpm": 96
+  },
+  "date": "26-27 Azar",
+  "scenes": [
+    {
+      "type": "intro",
+      "duration": 3.125
+    },
+    {
+      "type": "about",
+      "name": "What is WSS",
+      "duration": 5.625,
+      "label": "Winter Seminar Series",
+      "heading": "What is WSS?",
+      "bullets": [
+        {
+          "icon": "globe",
+          "text": "**top researchers** from around the world"
+        },
+        {
+          "icon": "calendar",
+          "text": "two days of the **latest in CS & CE**"
+        },
+        {
+          "icon": "cap",
+          "text": "made for **students like you**"
+        },
+        {
+          "icon": "people",
+          "text": "run by **Sharif CE students**"
+        }
+      ]
+    },
+    {
+      "type": "about",
+      "name": "Seminars & Round Tables",
+      "duration": 5,
+      "label": "Seminars & Round Tables",
+      "heading": "Seminars",
+      "bullets": [
+        {
+          "icon": "mic",
+          "text": "talks by **top researchers** worldwide"
+        },
+        {
+          "icon": "bulb",
+          "text": "on the **newest research in CS & CE**"
+        },
+        {
+          "icon": "people",
+          "text": "**round tables** with industry experts"
+        },
+        {
+          "icon": "chat",
+          "text": "**ask questions**, share your ideas"
+        }
+      ]
+    },
+    {
+      "type": "speakers",
+      "name": "Speakers",
+      "duration": 7.5,
+      "heading": "World-Class Researchers & Speakers",
+      "people": [
+        {
+          "name": "Karl Friston",
+          "role": "Professor of Imaging Neuroscience",
+          "organization": "University College London",
+          "photo": "speakers/karl-friston.jpg",
+          "orgLogo": "brand/orgs/university-college-london.webp"
+        },
+        {
+          "name": "Erik Cambria",
+          "role": "Professor of Artificial Intelligence",
+          "organization": "Nanyang Technological University",
+          "photo": "speakers/erik-cambria.webp",
+          "orgLogo": "brand/orgs/nanyang-technological-university.svg"
+        },
+        {
+          "name": "Boris Grot",
+          "role": "Professor of Computer Systems",
+          "organization": "University of Edinburgh",
+          "photo": "speakers/boris-grot.webp",
+          "orgLogo": "brand/orgs/university-of-edinburgh.svg"
+        },
+        {
+          "name": "Amir Moradi",
+          "role": "Professor of Implementation Security",
+          "organization": "TU Darmstadt",
+          "photo": "speakers/amir-moradi.webp",
+          "orgLogo": "brand/orgs/tu-darmstadt.svg"
+        },
+        {
+          "name": "Kensuke Harada",
+          "role": "Professor",
+          "organization": "University of Osaka",
+          "photo": "speakers/kensuke-harada.webp",
+          "orgLogo": "brand/orgs/university-of-osaka.png"
+        },
+        {
+          "name": "Marjan Sirjani",
+          "role": "Professor of Software Engineering",
+          "organization": "Mälardalen University",
+          "photo": "speakers/marjan-sirjani.jpg",
+          "orgLogo": "brand/orgs/malardalen-university.svg",
+          "sealScale": 0.75
+        },
+        {
+          "name": "Tom Froese",
+          "role": "Associate Professor",
+          "organization": "OIST",
+          "photo": "speakers/tom-froese.jpg",
+          "orgLogo": "brand/orgs/oist.svg"
+        },
+        {
+          "name": "Gianni Antichi",
+          "role": "Associate Professor",
+          "organization": "Politecnico di Milano",
+          "photo": "speakers/gianni-antichi.webp",
+          "orgLogo": "brand/orgs/politecnico-di-milano.svg"
+        },
+        {
+          "name": "Mohammad Shahrad",
+          "role": "Assistant Professor",
+          "organization": "University of British Columbia",
+          "photo": "speakers/mohammad-shahrad.webp",
+          "orgLogo": "brand/orgs/university-of-british-columbia.webp"
+        },
+        {
+          "name": "Mostafa Milani",
+          "role": "Assistant Professor of Computer Science",
+          "organization": "Western University",
+          "photo": "speakers/mostafa-milani.jpg",
+          "orgLogo": "brand/orgs/western-university.svg"
+        },
+        {
+          "name": "Yadollah Yaghoobzadeh",
+          "role": "Assistant Professor of ECE",
+          "organization": "University of Tehran",
+          "photo": "speakers/yadollah-yaghoobzadeh.webp",
+          "orgLogo": "brand/orgs/university-of-tehran.svg"
+        },
+        {
+          "name": "Behrooz Nobakht",
+          "role": "Senior Staff Engineer",
+          "organization": "Atlassian",
+          "photo": "speakers/behrooz-nobakht.webp",
+          "orgLogo": "brand/orgs/atlassian.svg"
+        }
+      ]
+    },
+    {
+      "type": "prize",
+      "name": "Poster Session",
+      "duration": 5,
+      "label": "Poster Session",
+      "amount": 100,
+      "unit": "Million **Tomans** in prizes",
+      "bullets": [
+        {
+          "icon": "easel",
+          "text": "**present your research** as a poster"
+        },
+        {
+          "icon": "chat",
+          "text": "get **feedback** from researchers"
+        },
+        {
+          "icon": "trophy",
+          "text": "**compete** for the prizes"
+        }
+      ]
+    },
+    {
+      "type": "details",
+      "name": "Dates & registration",
+      "duration": 3.75,
+      "heading": "Register Now",
+      "items": [
+        "26-27 Azar",
+        "In-Person & Online",
+        "Certificate of Attendance"
+      ]
+    },
+    {
+      "type": "title",
+      "duration": 2.5
+    },
+    {
+      "type": "offer",
+      "duration": 3.75
+    },
+    {
+      "type": "outro",
+      "duration": 3.75
+    }
+  ]
+}

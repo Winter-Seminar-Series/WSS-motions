@@ -1,0 +1,13 @@
+{
+  "$comment": "Special-discount promo, from poster.svg. Durations are seconds (multiples of 0.625, one beat at 96 BPM); run `npm run music:discount` after changing them.",
+  "video": { "fps": 30, "bpm": 96 },
+  "code": "YOURCODE",
+  "dates": "December 17–18",
+  "mode": "In-Person & Online",
+  "scenes": [
+    { "type": "intro", "duration": 3.75, "kicker": "11th WSS · Special discount", "title": ["Winter Seminar", "Series"], "subtitle": "Advanced Topics in Computer Science & Engineering" },
+    { "type": "offer", "duration": 5.625, "kicker": "Special discount", "title": "A code just for you", "note": "Enter it when you register" },
+    { "type": "details", "duration": 4.375, "kicker": "Save the date", "title": "Two days to level up" },
+    { "type": "cta", "duration": 5.625, "kicker": "Register & more info", "title": ["Claim your", "discount"] }
+  ]
+}

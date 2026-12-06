@@ -15,6 +15,7 @@ const sceneLooks = {
   speakers: { intro: 'hero', pages: 'glass', panels: 'glass', institutions: 'glass', outro: 'close' },
   speaker: { intro: 'hero', reveal: 'focus', about: 'glass', career: 'glass', talk: 'glass', cta: 'close' },
   poster: { intro: 'hero', footage: 'focus', audience: 'glass', prizes: 'glass', judging: 'glass', dates: 'glass', cta: 'close' },
+  discount: { intro: 'hero', offer: 'focus', details: 'glass', cta: 'close' },
 };
 
 for (const template of Object.keys(sceneLooks)) {

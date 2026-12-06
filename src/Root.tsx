@@ -4,6 +4,8 @@ import type { NewSpeakerData, RoundtableData } from "./templates/types";
 import { Roundtable, RoundtableProps, roundtableDefaults, roundtableTimeline } from "./templates/Roundtable";
 import { loadFonts } from "./fonts";
 import { FORMATS, FormatName } from "./format";
+import { Discount, discountDefaults, discountTimeline } from "./templates/Discount";
+import { POSTER_FORMAT, PosterReveal, posterRevealDefaults, posterRevealTimeline, posterStoryDefaults } from "./templates/PosterReveal";
 import { Poster, posterDefaults, posterTimeline } from "./templates/Poster";
 import { Speaker, SpeakerProps, speakerDefaults, speakerTimeline } from "./templates/Speaker";
 import { Speakers, speakersDefaults, speakersTimeline } from "./templates/Speakers";
@@ -105,6 +107,50 @@ export const RemotionRoot: React.FC = () => (
             </Folder>
           ))}
         </Folder>
+      ))}
+    </Folder>
+    <Folder name="PosterReveal">
+      <Composition
+        id="PosterReveal"
+        component={PosterReveal}
+        defaultProps={posterRevealDefaults}
+        calculateMetadata={({ props }) => ({ durationInFrames: posterRevealTimeline(props).total })}
+        durationInFrames={posterRevealTimeline(posterRevealDefaults).total}
+        fps={posterRevealDefaults.config.video.fps}
+        {...POSTER_FORMAT}
+      />
+      <Composition
+        id="PosterReveal-Channel"
+        component={PosterReveal}
+        defaultProps={{ ...posterRevealDefaults, variant: "channel" as const }}
+        calculateMetadata={({ props }) => ({ durationInFrames: posterRevealTimeline(props).total })}
+        durationInFrames={posterRevealTimeline(posterRevealDefaults).total}
+        fps={posterRevealDefaults.config.video.fps}
+        {...POSTER_FORMAT}
+      />
+      {/* The channel poster as an Instagram story: the same build, then the event in the poster's own style. */}
+      <Composition
+        id="PosterReveal-Channel-Story"
+        component={PosterReveal}
+        defaultProps={posterStoryDefaults}
+        calculateMetadata={({ props }) => ({ durationInFrames: posterRevealTimeline(props).total })}
+        durationInFrames={posterRevealTimeline(posterStoryDefaults).total}
+        fps={posterStoryDefaults.config.video.fps}
+        {...FORMATS.Story}
+      />
+    </Folder>
+    <Folder name="Discount">
+      {formats.map((f) => (
+        <Composition
+          key={f}
+          id={`Discount-${f}`}
+          component={Discount}
+          defaultProps={discountDefaults}
+          calculateMetadata={({ props }) => ({ durationInFrames: discountTimeline(props).total })}
+          durationInFrames={discountTimeline(discountDefaults).total}
+          fps={discountDefaults.config.video.fps}
+          {...FORMATS[f]}
+        />
       ))}
     </Folder>
     <Folder name="Poster">

@@ -1,0 +1,10 @@
+{
+  "$comment": "The event poster coming together, ending on the poster itself. Layers come from `node scripts/poster-layers.mjs`. Durations are seconds (multiples of 0.625, one beat at 96 BPM); run `npm run music:poster-reveal` after changing them.",
+  "video": { "fps": 30, "bpm": 96 },
+  "scenes": [
+    { "type": "intro", "duration": 3.125 },
+    { "type": "title", "duration": 1.875 },
+    { "type": "offer", "duration": 2.5 },
+    { "type": "outro", "duration": 3.75 }
+  ]
+}
