@@ -17,7 +17,14 @@ type IconName =
   | "building"
   | "spark"
   | "person"
-  | "quill";
+  | "quill"
+  | "bulb"
+  | "chat"
+  | "trophy"
+  | "easel"
+  | "flask"
+  | "code"
+  | "link";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   calendar: (
@@ -98,6 +105,34 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <path d="M20 3.5C12.5 4 7 9.5 6 17.5c4.5-.5 8.5-3 10.5-6.5l-3.5.5 4.5-3C18.5 6.5 19.5 5 20 3.5Z" fill="currentColor" fillOpacity={0.35} />
       <path d="M4 20.5 13 11.5" />
+    </>
+  ),
+  // The registration story's points (PosterReveal): new ideas, discussion, the prize, a poster, a lab, projects, joining.
+  bulb: <path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3Z" />,
+  chat: (
+    <>
+      <path d="M4 4.5h10.5A1.5 1.5 0 0 1 16 6v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z" />
+      <path d="M16 9h3.5A1.5 1.5 0 0 1 21 10.5V17a1.5 1.5 0 0 1-1.5 1.5H18.5V21L15 18.5h-4A1.5 1.5 0 0 1 9.5 17v-3" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M8 3.5h8v5.5a4 4 0 0 1-8 0Z" />
+      <path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.7 4.3M16 5.5h3.5a3.5 3.5 0 0 1-3.7 4.3M12 13v4M8 20.5h8M9.5 17h5v3.5h-5Z" />
+    </>
+  ),
+  easel: (
+    <>
+      <rect x="3.5" y="3" width="17" height="11.5" rx="1.5" />
+      <path d="M7.5 7h9M7.5 10.5h5.5M12 14.5v2.5M7.5 21l4.5-4 4.5 4" />
+    </>
+  ),
+  flask: <path d="M9 3h6M10.3 3v6.2L4.9 18.6A1.6 1.6 0 0 0 6.3 21h11.4a1.6 1.6 0 0 0 1.4-2.4l-5.4-9.4V3M7.3 14.5h9.4" />,
+  code: <path d="m8 7.5-4.5 4.5L8 16.5M16 7.5l4.5 4.5-4.5 4.5M13.5 5l-3 14" />,
+  link: (
+    <>
+      <path d="M10 13.5a4 4 0 0 0 5.7.4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" />
+      <path d="M14 10.5a4 4 0 0 0-5.7-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" />
     </>
   ),
 };

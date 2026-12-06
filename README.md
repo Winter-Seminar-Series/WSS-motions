@@ -9,7 +9,8 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Speaker | Featured speaker, biography, career, talk, registration. One pair per featured speaker | `Speaker-<slug>-Story`, `Speaker-<slug>-Post` (e.g. `Speaker-karl-friston-Story`) |
 | Poster | Poster competition promotional scenes | `Poster-Story`, `Poster-Post` |
 | Discount | Special-discount promo with the registration code | `Discount-Story`, `Discount-Post` |
-| PosterReveal | The event poster building itself up, ending on the poster (1080×1528); layers from `npm run poster:layers` | `PosterReveal` |
+| PosterReveal | The event poster building itself up, ending on the poster (1080×1528): the discount poster (code typed in) and the Telegram channel poster (theme written on). Layers from `npm run poster:layers` and `npm run poster:layers:channel` | `PosterReveal`, `PosterReveal-Channel` |
+| PosterReveal story | The channel poster as a registration story (1080×1920, ~29s): it opens on the poster's landscape, introduces WSS and its parts (seminars, Poster Session prize, Lab Lounge, dates) in the poster's own style, then builds the poster; content in `data/templates/poster-story.json`. To have someone else write the words: `npm run story:form` makes `out/poster-story-text.json` (just the words) to send them, `npm run story:import -- <filled.json>` reads it back | `PosterReveal-Channel-Story` |
 
 ## Setup
 

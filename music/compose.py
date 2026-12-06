@@ -6,7 +6,7 @@ Each score reads its template's JSON (and, for the speakers template, the speake
 timeline as src/timeline.ts, so risers end on cuts, impacts land on reveals and the drums stop for the closing
 scene. Re-run after changing durations, scenes or the number of speakers.
 
-    python3 music/compose.py all | speakers | poster | discount | poster-reveal   ->  public/music/<name>.wav
+    python3 music/compose.py all | speakers | poster | discount | poster-reveal | poster-story   ->  public/music/<name>.wav
     python3 music/compose.py featured                  ->  public/music/speaker-<slug>.wav for every featured speaker
                                                            in data/sources.json with a `music` style ({style, bpm})
 
@@ -17,6 +17,7 @@ Four characters over one engine:
     poster    bright and bouncy, A major, the drop on the prize reveal
     discount  bright and bouncy, D major, the drop as the code types in
     poster-reveal  cinematic, B minor, a hit as the title lands
+    poster-story   the discount groove (bright, D major) under the registration story, drops on WSS, the speakers, the prize and the title
 """
 import json
 import math
@@ -61,6 +62,17 @@ SCORES = {
         "roots": [38, 33, 35, 43],
         "energy": {"intro": 0.4, "offer": 1.0, "details": 0.85, "cta": 0.3},
         "impacts": ["offer", "cta"],
+        "motif": [0, 2, 1, 3, 2, 1],
+    },
+    "poster-story": {
+        "config": "data/templates/poster-story.json",
+        "style": "bright",
+        # D – A – Bm – G and the bouncy groove of the discount-code promo; the drop as WSS is introduced, again on the
+        # prize and on the poster's title, home on the finished poster
+        "chords": [[50, 54, 57, 62], [49, 52, 57, 61], [50, 54, 59, 62], [50, 55, 59, 62]],
+        "roots": [38, 33, 35, 43],
+        "energy": {"intro": 0.4, "about": 0.85, "program": 0.85, "speakers": 0.9, "prize": 1.0, "details": 0.9, "title": 0.95, "offer": 1.0, "outro": 0.3},
+        "impacts": ["about", "speakers", "prize", "title", "outro"],
         "motif": [0, 2, 1, 3, 2, 1],
     },
     "poster-reveal": {
