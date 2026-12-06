@@ -31,7 +31,7 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
           !/^\d{4}-\d{2}-\d{2}$/.test(sub.date) ||
           !/^\d{2}:\d{2}:\d{2}$/.test(sub.starting_time) ||
           !/^\d{2}:\d{2}:\d{2}$/.test(sub.ending_time) ||
-          !['P', 'V'].includes(sub.venue) || typeof sub.description !== 'string') {
+          !['P', 'V', 'H'].includes(sub.venue) || typeof sub.description !== 'string') {
         throw new Error(`Invalid session in ${kind} response`);
       }
       const people = kind === 'round-table' ? item.speakers : [item.speaker];
@@ -91,7 +91,7 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
         date: sub.date,
         start: sub.starting_time.slice(0, 5),
         end: sub.ending_time.slice(0, 5),
-        mode: sub.venue === 'P' ? 'In-person' : 'Online',
+        mode: sub.venue === 'P' ? 'In-person' : sub.venue === 'H' ? 'Hybrid' : 'Online',
         abstract: sub.description.replace(/\s+/g, ' ').trim(),
         keywords: [],
       },
@@ -153,7 +153,7 @@ function toRoundTable(pick, list, i) {
     date: sub.date,
     start: sub.starting_time.slice(0, 5),
     end: sub.ending_time.slice(0, 5),
-    mode: sub.venue === 'P' ? 'In-person' : 'Online',
+    mode: sub.venue === 'P' ? 'In-person' : sub.venue === 'H' ? 'Hybrid' : 'Online',
     venue: null,
     panelists: people.map((p) => {
       const own = speakerSlug(p.name);

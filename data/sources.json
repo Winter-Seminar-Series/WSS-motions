@@ -322,6 +322,34 @@
       },
       "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
       "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Yadollah Yaghoobzadeh",
+      "edits": {
+        "role": "Assistant Professor of Electrical and Computer Engineering",
+        "highlights": [
+          "Is an Assistant Professor of Electrical and Computer Engineering at the University of Tehran.",
+          "Co-directs the LLM Lab at TeIAS.",
+          "Researches how large language models generate original ideas.",
+          "Works on making LLM outputs more creative and diverse.",
+          "Was a Senior Researcher at Microsoft Research Montréal.",
+          "Earned a PhD in NLP at LMU Munich, after an MSc at Sharif and a BSc at the University of Tehran in Computer Engineering."
+        ],
+        "career": [
+          { "name": "University of Tehran", "role": "Assistant Professor", "current": true, "logo": "brand/orgs/university-of-tehran.svg" },
+          { "name": "TeIAS", "role": "Co-Director of the LLM Lab", "current": true, "logo": "brand/orgs/teias.png" },
+          { "name": "Microsoft", "role": "Senior Researcher", "current": false },
+          { "name": "Ludwig Maximilian University of Munich", "role": "PhD in Natural Language Processing", "current": false, "logo": "brand/orgs/lmu-munich.svg" },
+          { "name": "Sharif University of Technology", "role": "MSc in Computer Engineering", "current": false },
+          { "name": "University of Tehran", "role": "BSc in Computer Engineering", "current": false, "logo": "brand/orgs/university-of-tehran.svg" }
+        ],
+        "talk": {
+          "keywords": ["LLMs", "Machine Creativity", "Diversity"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
     }
   ],
   "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `durations` (seconds by scene type) retimes the template.",
