@@ -25,6 +25,8 @@ export async function loadWssContent(sources, { signal, roles = {} } = {}) {
     if (!response.ok) throw new Error(`GET ${kind}/${eventId}: HTTP ${response.status}`);
     const items = await response.json();
     if (!Array.isArray(items)) throw new Error(`Invalid ${kind} response: expected an array`);
+    // A seminar the website lists before its speaker is set has no video to make yet.
+    if (kind === 'seminar') items.splice(0, items.length, ...items.filter((item) => item?.speaker != null));
     for (const item of items) {
       const sub = item?.sub_event;
       if (!sub || typeof sub.name !== 'string' || !sub.name.trim() ||
@@ -142,8 +144,6 @@ function toRoundTable(pick, list, i) {
   }
   let people = item ? item.speakers.map(toSpeaker) : (pick.panelists ?? []).map((name, id) => ({ id: id + 1, name, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' }));
   if (!people.length) throw new Error(`Round table ${slug} has no panelists`);
-  const slugs = new Set();
-  return {
   // `order`: the panelists announced first, by name; the rest follow in API order. A panelist's video shows the ones
   // announced before them and keeps the later ones unknown.
   if (pick.order != null) {
@@ -162,6 +162,8 @@ function toRoundTable(pick, list, i) {
   for (let k = 1; k <= unannounced; k++) {
     people.push({ id: -k, name: `Unannounced ${k}`, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '', unannounced: true });
   }
+  const slugs = new Set();
+  return {
     slug,
     durations,
     kicker: typeof pick.kicker === 'string' ? pick.kicker : null,
@@ -233,9 +235,9 @@ function applyRoundTableEdits(table, pick, { logos = {} }) {
     for (const key of ['role', 'organization', 'institution']) if (typeof edits[key] === 'string') p[key] = edits[key].trim();
     for (const key of ['photo', 'orgLogo']) if (edits[key] !== undefined) p[key] = media(edits[key]);
     if (typeof edits.sealScale === 'number' && edits.sealScale > 0) p.sealScale = edits.sealScale;
+    if (edits.industrialFirst === true) p.industrialFirst = true;
     if (edits.scientific != null || edits.industrial != null) {
       for (const key of ['scientific', 'industrial']) {
-    if (edits.industrialFirst === true) p.industrialFirst = true;
         if (edits[key] != null && !Array.isArray(edits[key])) throw new Error(`Invalid ${key} background for ${p.name}`);
         p[key] = (edits[key] ?? []).map(entry);
       }
@@ -303,6 +305,11 @@ function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
     // Shrinks (or grows) the institution seal on this speaker's portraits, e.g. 0.75.
     if (typeof edits.sealScale !== 'number' || !(edits.sealScale > 0)) throw new Error('Invalid speaker edit: sealScale');
     speaker.sealScale = edits.sealScale;
+  }
+  if (edits.postSealScale != null) {
+    // The same, on the Post format only, e.g. 0.8.
+    if (typeof edits.postSealScale !== 'number' || !(edits.postSealScale > 0)) throw new Error('Invalid speaker edit: postSealScale');
+    speaker.postSealScale = edits.postSealScale;
   }
   if (edits.highlights != null) {
     if (!Array.isArray(edits.highlights)) throw new Error('Invalid speaker edit: highlights');

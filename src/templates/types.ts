@@ -37,6 +37,8 @@ export interface NewSpeakerData {
     highlights: string[];
     /** Photo for the square Story reveal, shown at its base scale. */
     storyRevealPhoto?: string;
+    /** Post-only size of the institution seal, on top of `sealScale` (1 by default). */
+    postSealScale?: number;
   };
   talk: {
     title: string;
@@ -62,12 +64,12 @@ export interface Panelist extends SpeakerSummary {
   slug: string;
   scientific: BackgroundEntry[];
   industrial: BackgroundEntry[];
-}
-
   /** Show the industrial background above the scientific one (sources people[].industrialFirst). */
   industrialFirst?: boolean;
   /** A seat whose panelist isn't announced yet (sources roundTables[].unannounced): always an unknown silhouette. */
   unannounced?: boolean;
+}
+
 /** A round table from sources.roundTables, mapped from the WSS API. */
 export interface RoundtableData {
   slug: string;

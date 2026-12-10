@@ -3,7 +3,7 @@
   "speakers": {
     "eventId": 10
   },
-  "$featured": "Featured speakers, one Speaker video pair (Story + Post) each, in this order. `durations` (seconds by scene type, multiples of 0.625) gives a speaker their own timing and soundtrack. Each is looked up by name in the API event; `edits` overrides any field (role, organization, institution, bio, intro, photo, orgLogo, highlights, career, talk{title,date,start,end,mode,abstract}). Set `manual: true` to define a speaker the API does not have.",
+  "$featured": "Featured speakers, one Speaker video pair (Story + Post) each, in this order. `durations` (seconds by scene type, multiples of 0.625) gives a speaker their own timing and soundtrack. Each is looked up by name in the API event; `edits` overrides any field (role, organization, institution, bio, intro, photo, orgLogo, sealScale, postSealScale (seal size on the Post only), highlights, career, talk{title,date,start,end,mode,abstract}). Set `manual: true` to define a speaker the API does not have.",
   "featured": [
     {
     "eventId": 11,
@@ -350,6 +350,112 @@
       },
       "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
       "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Kiumars Sharifmoghaddam",
+      "edits": {
+        "role": "Postdoctoral Researcher",
+        "highlights": [
+          "Integrates geometry, computation, and design to build algorithmic frameworks and interactive tools for modeling complex structures.",
+          "Focuses on geometric problems that connect theory with architecture, engineering, and design.",
+          "Works on deployable structures, transformable metamaterials, and creative design tools.",
+          "Inspired by art and driven by interdisciplinary collaboration, aims for computational methods that are both rigorous and creatively empowering."
+        ],
+        "career": [
+          { "name": "TU Wien", "role": "Postdoctoral Researcher", "current": true },
+          { "name": "University of Tokyo", "role": "Research Stay at Tachi Lab", "current": false },
+          { "name": "TU Wien", "role": "PhD in Technical Mathematics", "current": false },
+          { "name": "Shahid Beheshti University", "role": "MSc in Computer Science", "current": false },
+          { "name": "University of Tehran", "role": "BSc in Pure Mathematics", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Computational Geometry", "Folding Algorithms", "Architectural Geometry"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Hossein Hojjat",
+      "edits": {
+        "role": "Assistant Professor of Computer Science",
+        "photo": "speakers/hossein-hojjat.webp",
+        "postSealScale": 0.8,
+        "highlights": [
+          "Is a faculty member at the Tehran Institute for Advanced Studies, after faculty positions at Rochester Institute of Technology and the University of Tehran.",
+          "Received his PhD from EPFL and was a postdoctoral and visiting researcher at Cornell University.",
+          "Researches formal methods, software verification, and automata learning.",
+          "Was invited to co-author a chapter of the forthcoming Handbook of Model Checking.",
+          "With his students, received a Distinguished Artifact Award at ETAPS 2025 and a Best Paper Award at ICFEM 2026.",
+          "Was nominated for the EASST Award in 2022."
+        ],
+        "career": [
+          { "name": "Tehran Institute for Advanced Studies", "role": "Assistant Professor of Computer Science", "current": true },
+          { "name": "University of Tehran", "role": "Assistant Professor", "current": true },
+          { "name": "Cornell University", "role": "Visiting Assistant Professor", "current": false },
+          { "name": "Rochester Institute of Technology", "role": "Tenure-Track Assistant Professor", "current": false },
+          { "name": "Cornell University", "role": "Postdoctoral Researcher", "current": false },
+          { "name": "EPFL", "role": "PhD", "current": false },
+          { "name": "University of Tehran", "role": "BSc, MSc in Software Engineering", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Reinforcement Learning", "Trustworthy Autonomous Systems", "Automata Learning"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Iman Rahmatizadeh",
+      "edits": {
+        "role": "Senior Tech Lead",
+        "highlights": [
+          "Leads parts of Google's open-source agentic frameworks and languages.",
+          "Founded and leads Genkit, Google's open-source framework for building AI apps.",
+          "Previously led Firebase's Serverless suite of products.",
+          "Brings ~25 years of experience in Iran and abroad, across adtech, real-time compute, control systems, hardware, security, edtech and finance."
+        ],
+        "career": [
+          { "name": "Google", "role": "Senior Tech Lead\nFounder & Lead of Genkit", "current": true },
+          { "name": "Google", "role": "Senior Engineering Manager, Firebase Serverless", "current": false },
+          { "name": "Quantcast", "role": "Senior Manager, Real-time Bidding Platform", "current": false },
+          { "name": "Betternet", "role": "Engineering Lead", "current": false },
+          { "name": "Tejarat Bank", "role": "Staff Software Engineer", "current": false },
+          { "name": "Sharif University of Technology", "role": "BSc", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Agentic Systems", "AI", "Enterprise Patterns"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Behnam Heydari",
+      "edits": {
+        "role": "Tech Lead Manager",
+        "highlights": [
+          "Is a Tech Lead Manager at Nobitex, after starting there as a Software Engineer.",
+          "Works on the wallet, custody and zero-trust infrastructure that protects users' digital assets.",
+          "Engineers private-key management and transaction signing on top of blockchain networks.",
+          "Earned an MSc at the University of Tehran, after a BSc at Sharif University of Technology."
+        ],
+        "career": [
+          { "name": "Nobitex", "role": "Tech Lead Manager", "current": true },
+          { "name": "Nobitex", "role": "Software Engineer", "current": false },
+          { "name": "University of Tehran", "role": "MSc", "current": false, "logo": "brand/orgs/university-of-tehran.svg" },
+          { "name": "Sharif University of Technology", "role": "BSc", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Wallet Infrastructure", "Custody Infrastructure", "Zero-Trust Infrastructure"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
     }
   ],
   "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, industrialFirst (industrial background above scientific), and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `order` lists the panelists announced first, by name (the rest follow in API order): a panelist's video shows the ones before them and keeps the later ones unknown. `durations` (seconds by scene type) retimes the template.",
@@ -383,24 +489,6 @@
           ]
         }
       }
-    }
-  ],
-  "$careers":"Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
-  "careers": {
-    "Sina Asadallahi": [
-      "Facebook",
-      "Amazon",
-      "Netflix",
-      "Google"
-    ]
-  },
-  "logos": {
-    "Netflix": "brand/orgs/netflix.svg",
-    "HERE Technologies": "brand/orgs/here.svg",
-    "IEEE": "brand/orgs/ieee.svg",
-    "SenticNet": "brand/orgs/senticnet.png"
-  }
-}
     },
     {
       "eventId": 11,
@@ -450,3 +538,23 @@
           ]
         }
       }
+    }
+  ],
+  "$careers":"Editorial corrections to a person's career logos, by name, in display order. Logos come from any API organization of the same name, else from `logos` (paths under public/).",
+  "careers": {
+    "Sina Asadallahi": [
+      "Facebook",
+      "Amazon",
+      "Netflix",
+      "Google"
+    ]
+  },
+  "logos": {
+    "Netflix": "brand/orgs/netflix.svg",
+    "HERE Technologies": "brand/orgs/here.svg",
+    "IEEE": "brand/orgs/ieee.svg",
+    "SenticNet": "brand/orgs/senticnet.png",
+    "University of Tehran": "brand/orgs/university-of-tehran.svg",
+    "University of California, Riverside": "brand/orgs/university-of-california.svg"
+  }
+}

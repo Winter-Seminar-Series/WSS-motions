@@ -149,7 +149,7 @@ const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
       <PresenterTab text={scene.kicker ?? "Featured speaker"} style={motion} />
       <div style={{ ...presenterGlass, padding: L.pick(36, 34), display: "flex", flexDirection: "column", alignItems: "center", gap: L.pick(26, 20), ...motion }}>
         <div style={{ clipPath: `inset(${(1 - wipe) * 100}% 0 0 0 round 24px)` }}>
-          <SpeakerIdentity speaker={revealPhoto ? { ...speaker, photo: revealPhoto } : speaker} size={size} width={width} zoom={zoom} sealScale={L.pick(0.8, 1)} />
+          <SpeakerIdentity speaker={revealPhoto ? { ...speaker, photo: revealPhoto } : speaker} size={size} width={width} zoom={zoom} sealScale={L.pick(0.8, speaker.postSealScale ?? 1)} />
         </div>
         <div style={{ ...presenterTitle, fontSize: L.pick(84, 70) * (speaker.name.length > 18 ? 0.82 : 1), lineHeight: 1.02, textAlign: "center" }}>
           <Rise text={speaker.name} frame={frame} delay={20} stagger={5} duration={frames} />
@@ -183,7 +183,7 @@ const About: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = 
       <PresenterTab text={scene.kicker ?? "About"} style={motion} />
       <div style={{ ...presenterGlass, padding: 34, ...motion }}>
         <div style={{ display: "flex", alignItems: "center", gap: L.pick(26, 22), paddingBottom: L.pick(24, 22) }}>
-          <SpeakerIdentity speaker={speaker} size={photo} width={Math.round(photo * 0.84)} zoom={mix(ramp(frame, 4, 30), 1.12, 1)} />
+          <SpeakerIdentity speaker={speaker} size={photo} width={Math.round(photo * 0.84)} zoom={mix(ramp(frame, 4, 30), 1.12, 1)} sealScale={L.pick(1, speaker.postSealScale ?? 1)} />
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: L.pick(12, 10), opacity: ramp(frame, 8, 22) }}>
             <div style={{ ...presenterTitle, fontSize: L.pick(49, 46), lineHeight: 1.03 }}>{speaker.name}</div>
             <Details rows={roleRows(speaker)} size={L.pick(25, 24)} />
@@ -310,7 +310,7 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
         </div>
         <PresenterRule grow={ramp(frame, 34, 30)} style={{ marginTop: L.pick(26, 18) }} />
         <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: L.pick(24, 18), opacity: ramp(frame, 38, 20) }}>
-          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} />
+          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} sealScale={L.pick(1, speaker.postSealScale ?? 1)} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...presenterTitle, fontSize: L.pick(34, 30), lineHeight: 1.05 }}>{speaker.name}</div>
             <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(23, 21), color: maroon(0.75), marginTop: 4 }}>{speaker.role} · {speaker.organization}</div>
@@ -345,7 +345,7 @@ const Cta: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = ({
       {/* Clear of the sponsor row, which on a post sits 50px higher to clear the mountain edge. */}
       <div style={{ ...presenterGlass, display: "flex", flexDirection: "column", gap: 20, padding: L.pick(48, 38), marginBottom: L.pick(36, 86), ...motion }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: ramp(frame, 10, 20) }}>
-          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} />
+          <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} sealScale={L.pick(1, speaker.postSealScale ?? 1)} />
           <div>
             <div style={{ ...presenterTitle, fontSize: L.pick(32, 28), lineHeight: 1.05 }}>{speaker.name}</div>
             <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(22, 20), color: maroon(0.75), marginTop: 3 }}>{speaker.organization}</div>
