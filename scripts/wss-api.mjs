@@ -140,10 +140,28 @@ function toRoundTable(pick, list, i) {
   if (durations != null && (typeof durations !== 'object' || Object.entries(durations).some(([k, v]) => !ROUND_TABLE_SCENES.includes(k) || !(typeof v === 'number' && v > 0)))) {
     throw new Error(`Invalid durations for round table ${slug}: seconds by scene type (${ROUND_TABLE_SCENES.join(', ')})`);
   }
-  const people = item ? item.speakers.map(toSpeaker) : (pick.panelists ?? []).map((name, id) => ({ id: id + 1, name, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' }));
+  let people = item ? item.speakers.map(toSpeaker) : (pick.panelists ?? []).map((name, id) => ({ id: id + 1, name, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '' }));
   if (!people.length) throw new Error(`Round table ${slug} has no panelists`);
   const slugs = new Set();
   return {
+  // `order`: the panelists announced first, by name; the rest follow in API order. A panelist's video shows the ones
+  // announced before them and keeps the later ones unknown.
+  if (pick.order != null) {
+    if (!Array.isArray(pick.order)) throw new Error(`Invalid order for round table ${slug}: a list of names`);
+    const ranked = pick.order.map((name) => {
+      const p = people.find((q) => lower(q.name) === lower(String(name)));
+      if (!p) throw new Error(`Round table ${slug} orders someone not on the panel: ${name}`);
+      return p;
+    });
+    people = [...ranked, ...people.filter((p) => !ranked.includes(p))];
+  }
+  // `unannounced`: seats on the panel whose panelist isn't on the website yet. They come last, always as an unknown
+  // silhouette, and get no video of their own.
+  const unannounced = pick.unannounced ?? 0;
+  if (!Number.isInteger(unannounced) || unannounced < 0) throw new Error(`Invalid unannounced for round table ${slug}: a count of seats`);
+  for (let k = 1; k <= unannounced; k++) {
+    people.push({ id: -k, name: `Unannounced ${k}`, role: '', organization: '', institution: '', orgLogo: null, photo: null, career: [], bio: '', unannounced: true });
+  }
     slug,
     durations,
     kicker: typeof pick.kicker === 'string' ? pick.kicker : null,
@@ -217,6 +235,7 @@ function applyRoundTableEdits(table, pick, { logos = {} }) {
     if (typeof edits.sealScale === 'number' && edits.sealScale > 0) p.sealScale = edits.sealScale;
     if (edits.scientific != null || edits.industrial != null) {
       for (const key of ['scientific', 'industrial']) {
+    if (edits.industrialFirst === true) p.industrialFirst = true;
         if (edits[key] != null && !Array.isArray(edits[key])) throw new Error(`Invalid ${key} background for ${p.name}`);
         p[key] = (edits[key] ?? []).map(entry);
       }

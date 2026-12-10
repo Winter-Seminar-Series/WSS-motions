@@ -352,7 +352,7 @@
       "music": { "style": "drive", "bpm": 120 }
     }
   ],
-  "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `durations` (seconds by scene type) retimes the template.",
+  "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, industrialFirst (industrial background above scientific), and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `order` lists the panelists announced first, by name (the rest follow in API order): a panelist's video shows the ones before them and keeps the later ones unknown. `durations` (seconds by scene type) retimes the template.",
   "roundTables": [
     {
       "eventId": 10,
@@ -401,3 +401,52 @@
     "SenticNet": "brand/orgs/senticnet.png"
   }
 }
+    },
+    {
+      "eventId": 11,
+      "title": "Beyond Automation: How AI Agents Are Redefining Markets, Work, and Human Opportunity",
+      "slug": "beyond-automation",
+      "kicker": "11th WSS · Industrial Round Table",
+      "order": ["Arezou Keshavarz", "Mojtaba Akbarzadeh", "Mohammad Shokoohi-Yekta", "Foad Aboutorabi"],
+      "unannounced": 1,
+      "people": {
+        "Foad Aboutorabi": {
+          "role": "AI Lead",
+          "organization": "TAPSI",
+          "industrialFirst": true,
+          "scientific": ["Computer Hardware Engineering @ K. N. Toosi University of Technology"],
+          "industrial": [
+            "AI Lead @ TAPSI",
+            "Former Data Science Team Lead @ TAPSI"
+          ]
+        },
+        "Arezou Keshavarz": {
+          "role": "Strategic Advisor & Chief Information Officer",
+          "organization": "Crouse Corporation",
+          "scientific": [
+            "PhD: Electrical Engineering @ Stanford University",
+            "MSc: Electrical Engineering @ Stanford University",
+            { "label": "BSc", "title": "Electrical Engineering", "place": "University of Toronto", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/cd8ba2b1-af12-4067-8ca6-21bafa30393f.svg" },
+            "Former Research Assistant @ Stanford University"
+          ],
+          "industrial": [
+            { "title": "Strategic Advisor & Chief Information Officer", "place": "Crouse Corporation", "logo": "https://s3.ir-thr-at1.arvanstorage.ir/wss/organizations/b2e5213b-0b03-41cf-bad7-e6cdacb8e842.webp" },
+            "Former Staff Software Engineer & Team Lead (Search) @ Google"
+          ]
+        },
+        "Mohammad Shokoohi-Yekta": {
+          "role": "AI Director",
+          "organization": "Snapp",
+          "scientific": [
+            "Instructor of Continuing Studies @ Stanford University",
+            "PhD: Computer Science @ University of California, Riverside",
+            "BSc: Computer Software Engineering @ University of Tehran"
+          ],
+          "industrial": [
+            "AI Director @ Snapp",
+            "VP of AI @ Bioxytech Retina",
+            "Lead Data & Applied Scientist @ Microsoft",
+            "Former Data Scientist @ Apple"
+          ]
+        }
+      }

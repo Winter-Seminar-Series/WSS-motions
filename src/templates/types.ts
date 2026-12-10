@@ -64,6 +64,10 @@ export interface Panelist extends SpeakerSummary {
   industrial: BackgroundEntry[];
 }
 
+  /** Show the industrial background above the scientific one (sources people[].industrialFirst). */
+  industrialFirst?: boolean;
+  /** A seat whose panelist isn't announced yet (sources roundTables[].unannounced): always an unknown silhouette. */
+  unannounced?: boolean;
 /** A round table from sources.roundTables, mapped from the WSS API. */
 export interface RoundtableData {
   slug: string;

@@ -96,7 +96,7 @@ def timeline(score, durations=None):
     cfg = json.load(open(os.path.join(ROOT, score["config"]), encoding="utf-8"))
     fps = cfg["video"]["fps"]
     cuts, t = [], 0.0
-    for s in cfg["scenes"]:
+    for s in cfg[score.get("scenes", "scenes")]:  # music/roundtable.py scores its "overall" and "individual" lists
         d = js_round((durations or {}).get(s["type"], s.get("duration", 3)) * fps) / fps
         cuts.append({"type": s["type"], "start": t, "end": t + d})
         t += d

@@ -42,10 +42,12 @@ const roundTables: { slug: string; cuts: { id: string; name: string; props: Roun
       config: { ...config, overall: retime(config.overall), individual: retime(config.individual) },
       table,
       focus,
+      // music/roundtable.py: one track for the whole panel, one for a panelist; a retimed table has its own pair.
+      music: `music/roundtable${durations ? `-${table.slug}` : ""}${focus ? "-panelist" : ""}.wav`,
     });
     return {
       slug: table.slug,
-      cuts: [{ id: `Roundtable-${table.slug}`, name: "Overall", props: props(null) }, ...table.panelists.map((p) => ({ id: `Roundtable-${table.slug}-${p.slug}`, name: p.slug, props: props(p.slug) }))],
+      cuts: [{ id: `Roundtable-${table.slug}`, name: "Overall", props: props(null) }, ...table.panelists.filter((p) => !p.unannounced).map((p) => ({ id: `Roundtable-${table.slug}-${p.slug}`, name: p.slug, props: props(p.slug) }))],
     };
   }) ?? [{ slug: "missing", cuts: [{ id: "Roundtable-missing", name: "Overall", props: roundtableDefaults }] }];
 

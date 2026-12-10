@@ -11,7 +11,7 @@
     { "type": "cta", "duration": 5, "kicker": "Join the round table", "title": ["Register now"] }
   ],
   "individual": [
-    { "type": "intro", "duration": 3.75, "kicker": "11th WSS · Scientific Round Table", "title": ["Meet our", "panelist"] },
+    { "type": "intro", "duration": 3.75, "kicker": "11th WSS · Scientific Round Table", "title": ["Meet our", "next panelist"] },
     { "type": "panel", "duration": 4.375 },
     { "type": "reveal", "duration": 5, "kicker": "Panelist" },
     { "type": "background", "duration": 12.5 },

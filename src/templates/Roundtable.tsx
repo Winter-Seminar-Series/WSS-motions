@@ -1,11 +1,12 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { Img, staticFile, useCurrentFrame } from "remotion";
 import defaultConfig from "../../data/templates/roundtable.json";
 import edition from "../../data/edition.json";
 import { easeInOut, enterExit, land, mix, ramp } from "../anim";
 import { PresenterFrame, PresenterTab, presenterChip, presenterColors, presenterGlass, presenterInk, presenterInset, PresenterRule, presenterTheme, presenterTitle } from "../brand/presentations";
 import { LogoTile } from "../components/Brand";
 import { Affiliations } from "../components/Affiliations";
+import { previousOrganizations } from "../career";
 import { Icon, IconName } from "../components/Icons";
 import { LOOKS, Shell } from "../components/Shell";
 import { SpeakerIdentity } from "../components/SpeakerIdentity";
@@ -63,8 +64,10 @@ export const roundtableTimeline = (props: RoundtableProps) => buildTimeline(scen
  * headed by a cap icon: the topic on the whole-panel video, the panelist's two backgrounds on their own.
  */
 export const Roundtable: React.FC<RoundtableProps> = (props) => {
-  const { config, table, focus } = props;
-  if (!table) throw new Error('WSS API content is missing. Start Studio with npm run studio or render with npm run render.');
+  const { config, focus } = props;
+  if (!props.table) throw new Error('WSS API content is missing. Start Studio with npm run studio or render with npm run render.');
+  // Round-table crests are 80% of the Speaker videos' size, on top of any panelist's own sealScale.
+  const table = { ...props.table, panelists: props.table.panelists.map((p) => ({ ...p, sealScale: (p.sealScale ?? 1) * 0.8 })) };
   const person = focus ? table.panelists.find((p) => p.slug === focus) ?? null : null;
   if (focus && !person) throw new Error(`No panelist "${focus}" in round table ${table.slug}`);
   const timeline = roundtableTimeline(props);
@@ -127,49 +130,82 @@ const Panel: React.FC<{ config: RoundtableConfig; frames: number; table: Roundta
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   const n = table.panelists.length;
+  // Three columns past four panelists.
   const columns = n > 4 ? 3 : 2;
+  // A short last row is centred: its first card starts as far in as the row is short.
+  const short = n % columns;
+  const column = (i: number) => (short && i === n - short ? `${columns - short + 1} / span 2` : "span 2");
   const avatar = columns === 3 ? L.pick(160, 142) : L.pick(188, 166);
+  // Logos keep to one line on every card, so a long career doesn't stretch its row: the card's inner width over the
+  // most logos anyone has.
+  const pad = L.pick(30, 25);
+  const gridGap = L.pick(23, 18);
+  const cardPad = L.pick(14, 11);
+  const inner = (L.width - L.side * 2 - pad * 2 - gridGap * (columns - 1)) / columns - cardPad * 2;
+  const most = Math.max(1, ...table.panelists.map((p) => previousOrganizations(p).length));
+  const logo = Math.floor(Math.min(L.pick(52, 44), (inner - 8 * (most - 1)) / most));
   const motion = enterExit(frame, frames, { delay: 2, distance: 90 });
   const spot = person ? ramp(frame, 22, 20, easeInOut) : 0;
   return (
     <Column L={L} justify="center">
       <PresenterTab text={config.heading} style={motion} />
-      <div style={{ ...presenterGlass, padding: L.pick(30, 25), ...motion }}>
+      <div style={{ ...presenterGlass, padding: pad, ...motion }}>
         {!person && (
           <div style={{ ...presenterTitle, fontSize: L.pick(44, 36) * (table.title.length > 70 ? 0.85 : 1), lineHeight: 1.12, paddingBottom: 18, marginBottom: 20, borderBottom: `1px solid ${presenterColors.divider}` }}>
             {table.title}
           </div>
         )}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns * 2}, minmax(0, 1fr))`, alignContent: "center", gap: L.pick(23, 18) }}>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns * 2}, minmax(0, 1fr))`, alignContent: "center", gap: gridGap }}>
           {table.panelists.map((p, i) => {
             const lit = p.slug === person?.slug;
             const delay = 8 + i * 4;
             const move = enterExit(frame, frames, { delay, distance: 26 });
+            // Panelists are announced in their order in the data: on a panelist's video the ones before are shown,
+            // the ones after are still an unknown silhouette (as in the artwork), over their card laid out but hidden,
+            // so the grid keeps its size.
+            const unknown = p.unannounced || (person !== null && i > table.panelists.indexOf(person));
             return (
               <div
                 key={p.slug}
                 style={{
                   background: presenterColors.details,
                   borderRadius: 18,
-                  padding: L.pick(14, 11),
+                  padding: cardPad,
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   textAlign: "center",
                   minWidth: 0,
-                  gridColumn: n === 5 && i >= 3 ? `${i === 3 ? 2 : 4} / span 2` : "span 2",
+                  gridColumn: column(i),
                   boxShadow: lit ? `inset 0 0 0 ${3 * spot}px ${presenterColors.maroon}` : undefined,
+                  position: "relative",
+                  ...(unknown && { background: "none", padding: 0 }),
                   ...move,
-                  opacity: move.opacity * (person && !lit ? mix(spot, 1, 0.5) : 1),
                 }}
               >
+                {unknown ? (
+                  <>
+                    <div style={{ visibility: "hidden", padding: cardPad, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      <div style={{ width: avatar, height: avatar }} />
+                      <div style={{ ...presenterTitle, minHeight: L.pick(62, 55), marginTop: 10, fontSize: columns === 3 ? L.pick(30, 27) : L.pick(35, 32) }}>{p.name}</div>
+                      <div style={{ minHeight: L.pick(66, 60), margin: "3px 0 9px" }} />
+                      <div style={{ marginTop: "auto" }}><Affiliations speaker={p} compact size={logo} /></div>
+                    </div>
+                    <div style={{ position: "absolute", inset: 0, display: "flex" }}>
+                      <Unknown zoom={mix(ramp(frame, delay, 30), 1.06, 1)} />
+                    </div>
+                  </>
+                ) : (
+                  <>
                 <SpeakerIdentity speaker={p} size={avatar} zoom={mix(ramp(frame, delay, 30), 1.06, 1)} />
                 <div style={{ ...presenterTitle, minHeight: L.pick(62, 55), marginTop: 10, display: "flex", alignItems: "center", fontSize: columns === 3 ? L.pick(30, 27) : L.pick(35, 32), lineHeight: 1.05 }}>{p.name}</div>
                 <div style={{ minHeight: L.pick(66, 60), margin: "3px 0 9px", fontFamily: fonts.sans, fontSize: L.pick(20, 18), lineHeight: 1.18, fontWeight: 650, color: presenterColors.maroon }}>
                   <div>{p.role}</div>
                   <div style={{ fontWeight: 800, marginTop: 3 }}>{p.organization || p.institution}</div>
                 </div>
-                <Affiliations speaker={p} compact />
+                <div style={{ marginTop: "auto" }}><Affiliations speaker={p} compact size={logo} /></div>
+                  </>
+                )}
               </div>
             );
           })}
@@ -178,6 +214,18 @@ const Panel: React.FC<{ config: RoundtableConfig; frames: number; table: Roundta
     </Column>
   );
 };
+
+/**
+ * A panelist still to be revealed, as in the Individual artwork: the question-mark silhouette (its own image, at half
+ * opacity with an inner shadow) over a maroon-tinted card with a terracotta keyline.
+ */
+const Unknown: React.FC<{ zoom: number }> = ({ zoom }) => (
+  <div style={{ flex: 1, position: "relative", borderRadius: 18, overflow: "hidden", background: "#62281E33", boxShadow: `inset 0 0 0 2px ${presenterColors.terracotta}` }}>
+    {/* The figure's white ground is keyed out (the question mark with it), so it sits smaller than the card. */}
+    <Img src={staticFile("roundtable/unknown.webp")} style={{ position: "absolute", inset: 0, margin: "auto", height: "78%", objectFit: "contain", opacity: 0.55, transform: `scale(${zoom})` }} />
+    <div style={{ position: "absolute", inset: 0, borderRadius: 18, boxShadow: `inset 0 0 0 2px ${presenterColors.terracotta}, inset 0 6px 18px #62281E40` }} />
+  </div>
+);
 
 /** The lighter panel inside the board, under the cards. */
 const TopicBox: React.FC<{ frame: number; delay: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ frame, delay, children, style }) => (
@@ -262,7 +310,13 @@ const Topic: React.FC<{ config: RoundtableConfig; frames: number; table: Roundta
           {table.panelists.map((p, i) => (
             // A flex wrapper, so every card stretches to the row's tallest, as in the artwork.
             <div key={p.slug} style={{ display: "flex", ...enterExit(frame, frames, { delay: 4 + i * 3, exitLead: (n - 1 - i) * 2, distance: 40 }) }}>
-              <PanelistCard person={p} width={card} zoom={mix(ramp(frame, 4 + i * 3, 30), 1.08, 1)} />
+              {p.unannounced ? (
+                <div style={{ width: card, display: "flex" }}>
+                  <Unknown zoom={mix(ramp(frame, 4 + i * 3, 30), 1.08, 1)} />
+                </div>
+              ) : (
+                <PanelistCard person={p} width={card} zoom={mix(ramp(frame, 4 + i * 3, 30), 1.08, 1)} />
+              )}
             </div>
           ))}
         </div>
@@ -292,12 +346,13 @@ const Topic: React.FC<{ config: RoundtableConfig; frames: number; table: Roundta
   );
 };
 
-const Intro: React.FC<{ scene: Scene; frames: number; table: RoundtableData }> = ({ scene, frames }) => {
+/** The intro's chip is the table's own kicker (data/sources.json), else the template's. */
+const Intro: React.FC<{ scene: Scene; frames: number; table: RoundtableData }> = ({ scene, frames, table }) => {
   const frame = useCurrentFrame();
   const L = useFrameLayout();
   return (
     <Column L={L} justify="flex-end" gap={L.pick(27, 22)}>
-      <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.12em", ...enterExit(frame, frames, { delay: 14, distance: 24 }) }}>{scene.kicker}</div>
+      <div style={{ ...presenterChip, textTransform: "uppercase", letterSpacing: "0.12em", ...enterExit(frame, frames, { delay: 14, distance: 24 }) }}>{table.kicker ?? scene.kicker}</div>
       <Title lines={scene.title ?? []} frame={frame} delay={20} size={L.pick(146, 120)} duration={frames} accent={1} />
       <div style={{ fontFamily: fonts.sans, fontSize: L.pick(36, 31), fontWeight: 650, color: cream(0.92), textShadow: `0 2px 10px ${palette.maroon}`, marginBottom: L.pick(0, 50) }}>
         <div><Rise text={`${edition.number} ${edition.name}`} frame={frame} delay={38} stagger={2} duration={frames} /></div>
@@ -349,40 +404,50 @@ const Reveal: React.FC<{ scene: Scene; frames: number; person: Panelist }> = ({ 
 
 /**
  * A background line of the artwork: a terracotta keyline round the quill, "Label:" in terracotta then the title in
- * maroon, the place below in slate, and the place's logo on a tile overlapping the right end.
+ * maroon, the place below in slate, and the place's logo on a taller tile that closes the line's right end. Title and
+ * place each keep to one line: a long one is set smaller to fit the line's width.
  */
-const EntryRow: React.FC<{ entry: BackgroundEntry; size: number; tile: number; style?: React.CSSProperties }> = ({ entry, size, tile, style }) => (
-  <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: tile, ...style }}>
-    <div
-      style={{
-        flex: 1,
-        minWidth: 0,
-        display: "flex",
-        alignItems: "center",
-        gap: size * 0.6,
-        padding: `${size * 0.42}px ${tile * 0.62}px ${size * 0.42}px ${size * 0.6}px`,
-        marginRight: tile * 0.5,
-        borderRadius: size * 0.55,
-        border: `2px solid ${presenterColors.terracotta}`,
-        background: "#F9EFD126",
-        fontFamily: fonts.sans,
-        lineHeight: 1.16,
-      }}
-    >
-      <Icon name="quill" size={size * 1.35} color={presenterColors.terracotta} stroke={2} />
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: size, fontWeight: 600, color: presenterColors.maroon }}>
-          {entry.label && <span style={{ color: presenterColors.terracotta }}>{entry.label}: </span>}
-          {entry.title}
+const EntryRow: React.FC<{ entry: BackgroundEntry; size: number; tile: number; lengths: { title: number; place: number }; style?: React.CSSProperties }> = ({ entry, size, tile, lengths, style }) => {
+  // Every row of a list shares one size, set by its longest line: Raleway runs about 0.55em a character, and cqw is
+  // the text column's width.
+  const fit = (base: number, chars: number) => `min(${base}px, ${(100 / (Math.max(1, chars) * 0.55)).toFixed(2)}cqw)`;
+  const line: React.CSSProperties = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+  return (
+    <div style={{ display: "flex", alignItems: "center", ...style }}>
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: size * 0.55,
+          // As in the artwork the outline is open on the right: its top and bottom lines run on under the logo box.
+          marginRight: -tile * 0.04,
+          padding: `${size * 0.38}px ${size * 0.5}px ${size * 0.38}px ${size * 0.55}px`,
+          borderRadius: `${size * 0.6}px 0 0 ${size * 0.6}px`,
+          border: `1.5px solid ${presenterColors.terracotta}`,
+          borderRight: "none",
+          fontFamily: fonts.sans,
+          lineHeight: 1.2,
+        }}
+      >
+        <Icon name="quill" size={size * 1.3} color={presenterColors.terracotta} stroke={2} />
+        <div style={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>
+          <div style={{ ...line, fontSize: fit(size, lengths.title), fontWeight: 500, color: presenterColors.maroon }}>
+            {entry.label && <span style={{ fontWeight: 700, color: presenterColors.terracotta }}>{entry.label}: </span>}
+            {entry.title}
+          </div>
+          {entry.place && <div style={{ ...line, fontSize: fit(size * 0.76, lengths.place), fontWeight: 500, color: presenterColors.maroon, marginTop: size * 0.1 }}>{entry.place}</div>}
         </div>
-        {entry.place && <div style={{ fontSize: size * 0.8, fontWeight: 500, color: presenterInk.text, marginTop: size * 0.12 }}>{entry.place}</div>}
+      </div>
+      {/* The artwork's logo box: maroon at 20%, corners a quarter of its size, the logo about three quarters across. */}
+      <div style={{ position: "relative", flexShrink: 0, width: tile, height: tile, borderRadius: tile * 0.24, background: "#62281E33", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {/* No disc of its own: the logo sits straight on the box (LogoTile draws its image at 74% of its size). */}
+        <LogoTile src={entry.logo} name={entry.place ?? entry.title} size={Math.round((tile * 0.72) / 0.74)} style={{ background: "none", boxShadow: "none" }} />
       </div>
     </div>
-    <div style={{ position: "absolute", right: 0, width: tile, height: tile, borderRadius: tile * 0.2, background: "#E4D8CBE6", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px #2A0F0B26" }}>
-      <LogoTile src={entry.logo} name={entry.place ?? entry.title} size={Math.round(tile * 0.8)} style={{ borderRadius: "50%", boxShadow: "none" }} />
-    </div>
-  </div>
-);
+  );
+};
 
 /** The panelist's two backgrounds, side by side on a post as in the artwork, one above the other on a story. */
 const Background: React.FC<{ config: RoundtableConfig; frames: number; person: Panelist }> = ({ config, frames, person }) => {
@@ -393,7 +458,14 @@ const Background: React.FC<{ config: RoundtableConfig; frames: number; person: P
     { title: config.sections.scientific, entries: person.scientific },
     { title: config.sections.industrial, entries: person.industrial },
   ].filter((s) => s.entries.length);
-  const sideBySide = !L.story && sections.length === 2;
+  if (person.industrialFirst) sections.reverse();
+  // Lines keep to one line, so the Post sets the two lists side by side only while their longest lines fit a half
+  // width at a readable size; otherwise it stacks them as the Story does.
+  const titleLength = (e: BackgroundEntry) => (e.label ? e.label.length + 2 : 0) + e.title.length;
+  const placeLength = (e: BackgroundEntry) => e.place?.length ?? 0;
+  const longest = (length: (e: BackgroundEntry) => number, entries = sections.flatMap((s) => s.entries)) => Math.max(0, ...entries.map(length));
+  // A short background (four lines or fewer) stacks in one column on the Post too, rather than leaving half-empty boxes.
+  const sideBySide = !L.story && sections.length === 2 && sections.reduce((n, s) => n + s.entries.length, 0) > 4 && longest(titleLength) <= 34 && longest(placeLength) <= 44;
   // Shrink rows and type together once the lists would outgrow the panel.
   const rows = sideBySide ? Math.max(...sections.map((s) => s.entries.length)) : sections.reduce((n, s) => n + s.entries.length, 0);
   const room = L.pick(8.5, sideBySide ? 6 : 6.5);
@@ -431,6 +503,7 @@ const Background: React.FC<{ config: RoundtableConfig; frames: number; person: P
                     <EntryRow
                       key={i}
                       entry={entry}
+                      lengths={{ title: longest(titleLength, section.entries), place: longest(placeLength, section.entries) }}
                       size={size}
                       tile={tile}
                       style={{ opacity: Math.min(1, p * 1.4), transform: `translateX(${mix(p, 40, 0)}px)` }}
@@ -452,7 +525,7 @@ const Cta: React.FC<{ scene: Scene; frames: number; table: RoundtableData; perso
   const motion = enterExit(frame, frames + 24, { delay: 6, distance: 44 });
   const pulse = 0.5 + 0.5 * Math.sin((frame / 30) * Math.PI * 2 * 0.9);
   // A panelist's video closes on the call alone: no faces, and no title before the topic is announced.
-  const faces = person ? [] : table.panelists;
+  const faces = person ? [] : table.panelists.filter((p) => !p.unannounced);
   const photo = L.pick(80, 68);
   return (
     <Column L={L} justify="flex-end" gap={L.pick(24, 20)}>
