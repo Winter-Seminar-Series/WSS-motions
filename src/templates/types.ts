@@ -37,6 +37,8 @@ export interface NewSpeakerData {
     highlights: string[];
     /** Photo for the square Story reveal, shown at its base scale. */
     storyRevealPhoto?: string;
+    /** Story-only: docks the reveal photo to its top edge instead of centring it. */
+    storyPhotoTop?: boolean;
     /** Post-only size of the institution seal, on top of `sealScale` (1 by default). */
     postSealScale?: number;
   };

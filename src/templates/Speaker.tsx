@@ -114,7 +114,7 @@ const Details: React.FC<{ rows: { icon: IconName; text: string; strong?: boolean
 const roleRows = (speaker: SpeakerSummary) => [
   { icon: "spark" as const, text: speaker.role },
   { icon: "building" as const, text: speaker.organization || speaker.institution },
-];
+].filter((row) => row.text);
 
 const Intro: React.FC<{ scene: Scene; frames: number }> = ({ scene, frames }) => {
   const frame = useCurrentFrame();
@@ -149,7 +149,7 @@ const Reveal: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
       <PresenterTab text={scene.kicker ?? "Featured speaker"} style={motion} />
       <div style={{ ...presenterGlass, padding: L.pick(36, 34), display: "flex", flexDirection: "column", alignItems: "center", gap: L.pick(26, 20), ...motion }}>
         <div style={{ clipPath: `inset(${(1 - wipe) * 100}% 0 0 0 round 24px)` }}>
-          <SpeakerIdentity speaker={revealPhoto ? { ...speaker, photo: revealPhoto } : speaker} size={size} width={width} zoom={zoom} sealScale={L.pick(0.8, speaker.postSealScale ?? 1)} />
+          <SpeakerIdentity speaker={revealPhoto ? { ...speaker, photo: revealPhoto } : speaker} size={size} width={width} zoom={zoom} top={L.story && !!speaker.storyPhotoTop} sealScale={L.pick(0.8, speaker.postSealScale ?? 1)} />
         </div>
         <div style={{ ...presenterTitle, fontSize: L.pick(84, 70) * (speaker.name.length > 18 ? 0.82 : 1), lineHeight: 1.02, textAlign: "center" }}>
           <Rise text={speaker.name} frame={frame} delay={20} stagger={5} duration={frames} />
@@ -253,7 +253,8 @@ const Career: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> =
                 height: (pad * 2 + rowGap) * grow,
                 background: `linear-gradient(180deg, ${presenterColors.maroon}, ${presenterColors.terracotta})`,
                 borderRadius: 2,
-                opacity: exitOut(frame, frames, 10),
+                // Leaves with the row above it (rows leave top first), not after the whole list is gone.
+                opacity: exitOut(frame, frames, 6, (steps.length - 1 - i) * 2 + 4),
                 zIndex: 2,
               }}
             />
@@ -313,7 +314,7 @@ const Talk: React.FC<{ scene: Scene; frames: number; data: NewSpeakerData }> = (
           <SpeakerIdentity speaker={speaker} size={photo} radius={Math.round(photo * 0.14)} sealScale={L.pick(1, speaker.postSealScale ?? 1)} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...presenterTitle, fontSize: L.pick(34, 30), lineHeight: 1.05 }}>{speaker.name}</div>
-            <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(23, 21), color: maroon(0.75), marginTop: 4 }}>{speaker.role} · {speaker.organization}</div>
+            <div style={{ fontFamily: fonts.sans, fontWeight: 650, fontSize: L.pick(23, 21), color: maroon(0.75), marginTop: 4 }}>{[speaker.role, speaker.organization].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
         {talk.keywords.length > 0 && (

@@ -112,12 +112,13 @@ export const initials = (name: string) =>
     .join("");
 
 /** Speaker photo in a soft square with a cream rim; `zoom` > 1 for a slow push. */
-export const Portrait: React.FC<{ src: string | null; name: string; size: number; radius?: number; zoom?: number; style?: React.CSSProperties }> = ({
+export const Portrait: React.FC<{ src: string | null; name: string; size: number; radius?: number; zoom?: number; top?: boolean; style?: React.CSSProperties }> = ({
   src,
   name,
   size,
   radius = size * 0.24,
   zoom = 1,
+  top = false,
   style,
 }) => (
   <div
@@ -133,7 +134,7 @@ export const Portrait: React.FC<{ src: string | null; name: string; size: number
     }}
   >
     {src ? (
-      <Img src={/^https?:/.test(src) ? src : staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }} />
+      <Img src={/^https?:/.test(src) ? src : staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: top ? "center top" : "center", transform: `scale(${zoom})`, transformOrigin: top ? "center top" : "center" }} />
     ) : (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: fonts.sans, fontWeight: 800, fontSize: size * 0.32, color: palette.cream }}>
         {initials(name)}

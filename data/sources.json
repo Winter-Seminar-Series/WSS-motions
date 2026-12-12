@@ -456,6 +456,148 @@
       },
       "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
       "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Kasra Hosseini",
+      "edits": {
+        "role": "Member of Technical Staff",
+        "highlights": [
+          "Works at Adaption, a San Francisco frontier AI lab, on continual learning: models that keep adapting to new data, tasks and users after deployment.",
+          "At Zalando, was a core developer of Zalando Assistant, an LLM shopping assistant serving millions across 20+ European markets, and led its AI safety work.",
+          "At the Alan Turing Institute, created MapReader, winner of the Roy Rosenzweig Prize.",
+          "At Oxford, developed computational imaging methods for geophysics, published in Nature Geoscience.",
+          "Advises the Earth Rover Program, mapping soil with machine learning and seismology."
+        ],
+        "career": [
+          { "name": "Adaption", "role": "Member of Technical Staff", "current": true },
+          { "name": "Zalando", "role": "Principal Applied Scientist", "current": false },
+          { "name": "The Alan Turing Institute", "role": "Research Data Scientist", "current": false },
+          { "name": "University of Oxford", "role": "Postdoctoral Research Assistant\nJunior Research Fellow, Wolfson College", "current": false },
+          { "name": "Ludwig Maximilian University of Munich", "role": "Research Fellow\nPhD in Natural Sciences", "current": false },
+          { "name": "Amirkabir University of Technology", "role": "MSc in Mechanical Engineering", "current": false },
+          { "name": "Isfahan University of Technology", "role": "BSc in Mechanical Engineering", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Adaptive Intelligence", "Continual Learning", "LLMs"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Ashkan Mirzaei",
+      "edits": {
+        "role": "Senior Gen AI Research Scientist",
+        "highlights": [
+          "Builds world foundation models at NVIDIA as part of the Cosmos team.",
+          "Contributed to Cosmos 3, whose models were ranked the best open-source text-to-image and image-to-video models by Artificial Analysis.",
+          "Was a Research Scientist on Snap Inc.'s Creative Vision team, after research internships at NVIDIA and Samsung.",
+          "Researches 3D scene representations, neural rendering, novel view synthesis, 3D/4D generation and visual generative modeling.",
+          "Earned his PhD in Computer Science at the University of Toronto and his BSc in Computer Engineering at Sharif University of Technology."
+        ],
+        "career": [
+          { "name": "NVIDIA", "role": "Senior Gen AI Research Scientist\nCosmos Team", "current": true },
+          { "name": "Snap Inc.", "role": "Research Scientist, Gen AI", "current": false },
+          { "name": "NVIDIA", "role": "Research Intern", "current": false },
+          { "name": "Samsung", "role": "Research Intern, Samsung AI Center", "current": false },
+          { "name": "University of Toronto", "role": "Research Assistant\nPhD in Computer Science", "current": false },
+          { "name": "Sharif University of Technology", "role": "BSc in Computer Engineering", "current": false }
+        ],
+        "talk": {
+          "keywords": ["3D Vision", "Visual Generative Modeling", "World Foundation Models"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Gholamali Aminian",
+      "edits": {
+        "role": "Research Associate",
+        "sealScale": 0.8,
+        "highlights": [
+          "Is a Research Associate at The Alan Turing Institute, working on benchmarking and evaluating models and agents.",
+          "At Turing, led the team responsible for quality control of LLM-based agentic tasks, in domains such as SWE and STEM, delivered to frontier AI labs.",
+          "Designed QC pipelines and agent-based evaluations that detect reward hacking, ambiguous instructions and misalignment between instructions and verifiers.",
+          "Most recently built ML4Science-Bench, a benchmark of end-to-end machine-learning tasks for science (NeurIPS 2026 AI for Science Workshop, Oral).",
+          "Brings a decade of research on information theory, generalization and alignment, including KL-regularized RLHF and best-of-n methods (NeurIPS 2025, ICLR 2026).",
+          "At HSBC, developed FraudTransformer as an AI Data Scientist."
+        ],
+        "career": [
+          { "name": "The Alan Turing Institute", "role": "Research Associate", "current": true },
+          { "name": "Turing", "role": "Team Lead, Agentic Task Quality Control", "current": false },
+          { "name": "HSBC", "role": "AI Data Scientist", "current": false },
+          { "name": "University College London", "role": "Honorary Research Postdoctoral Fellow\nNewton International Fellow, The Royal Society", "current": false },
+          { "name": "Sharif University of Technology", "role": "Research Assistant\nPhD & MSc in Communication Systems", "current": false },
+          { "name": "Amirkabir University of Technology", "role": "BSc in Electrical Engineering", "current": false }
+        ],
+        "talk": {
+          "title": "ML4Science Benchmarking",
+          "keywords": ["Agentic Benchmarking", "AI for Science", "Model Evaluation"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Marc Lanctot",
+      "edits": {
+        "role": "Independent Researcher",
+        "highlights": [
+          "Was a Research Scientist at Google DeepMind for 12 years, from 2014 to 2026.",
+          "Researches multiagent reinforcement learning, computational game theory, multiagent systems and game-tree search.",
+          "Recently investigated general agent evaluation based on computational social choice, and training and evaluating language models in general game-playing.",
+          "Was a Postdoctoral Fellow at Maastricht University, working on Monte Carlo tree search methods in games.",
+          "Earned his PhD in artificial intelligence at the University of Alberta in 2013, and his BSc and MSc at McGill University."
+        ],
+        "career": [
+          { "name": "Google DeepMind", "role": "Research Scientist", "current": false },
+          { "name": "Maastricht University", "role": "Postdoctoral Researcher", "current": false },
+          { "name": "University of Toronto", "role": "Course Lecturer", "current": false },
+          { "name": "McGill University", "role": "Course Lecturer", "current": false },
+          { "name": "University of Alberta", "role": "PhD in Artificial Intelligence", "current": false },
+          { "name": "Ubisoft", "role": "Systems Administrator & Programmer", "current": false },
+          { "name": "McGill University", "role": "BSc & MSc", "current": false }
+        ],
+        "talk": {
+          "keywords": ["Multiagent Learning", "Game Theory", "Reinforcement Learning"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
+    },
+    {
+      "eventId": 11,
+      "name": "Amir Zandieh",
+      "edits": {
+        "role": "Staff Research Scientist",
+        "storyPhotoTop": true,
+        "highlights": [
+          "Is a Staff Research Scientist at Google, and co-creator of TurboQuant.",
+          "Was previously a Senior Research Scientist at Google, working on Long Context Gemini.",
+          "Was a Postdoctoral Fellow at the Max Planck Institute for Informatics and a Visiting Research Scientist at Carnegie Mellon University.",
+          "Worked in industry as an Applied Researcher at eBay and an Applied Scientist at Zalando.",
+          "Earned his PhD at EPFL, where he was later a Scientific Collaborator, and his BSc at Sharif University of Technology."
+        ],
+        "career": [
+          { "name": "Google", "role": "Staff Research Scientist\nFormer Senior Research Scientist (Long Context Gemini)", "current": true },
+          { "name": "eBay", "role": "Applied Researcher", "current": false },
+          { "name": "Zalando", "role": "Applied Scientist", "current": false },
+          { "name": "Max Planck Institute for Informatics", "role": "Postdoctoral Fellow", "current": false },
+          { "name": "Carnegie Mellon University", "role": "Visiting Research Scientist", "current": false },
+          { "name": "EPFL", "role": "Scientific Collaborator\nPhD", "current": false },
+          { "name": "Sharif University of Technology", "role": "BSc", "current": false }
+        ],
+        "talk": {
+          "keywords": ["KV Cache", "Quantization", "TurboQuant"]
+        }
+      },
+      "durations": { "intro": 4, "reveal": 4, "career": 4, "about": 8, "talk": 6, "cta": 4 },
+      "music": { "style": "drive", "bpm": 120 }
     }
   ],
   "$roundTables": "Round tables, one Roundtable video pair (Story + Post) for the whole panel and one per panelist. Each is the API round-table session of `eventId` named `title` (or the event's only one); `slug` names the compositions (Roundtable-<slug>-<Format>, Roundtable-<slug>-<panelist>-<Format>). `edits` overrides title, abstract, points (the abstract as short bullet points), date, start, end, mode, venue. `people` by name: role, organization, institution, photo, orgLogo, sealScale, industrialFirst (industrial background above scientific), and the panelist video's two background lists, `scientific` and `industrial` (entries \"Label: Title @ Place\" or {label, title, place, logo}); without them both come from the career. `order` lists the panelists announced first, by name (the rest follow in API order): a panelist's video shows the ones before them and keeps the later ones unknown. `durations` (seconds by scene type) retimes the template.",
@@ -555,6 +697,7 @@
     "IEEE": "brand/orgs/ieee.svg",
     "SenticNet": "brand/orgs/senticnet.png",
     "University of Tehran": "brand/orgs/university-of-tehran.svg",
-    "University of California, Riverside": "brand/orgs/university-of-california.svg"
+    "University of California, Riverside": "brand/orgs/university-of-california.svg",
+    "Ubisoft": "brand/orgs/ubisoft.svg"
   }
 }

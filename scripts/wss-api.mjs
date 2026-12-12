@@ -311,6 +311,11 @@ function applySpeakerEdits({ speaker, talk }, edits, { logos = {} }) {
     if (typeof edits.postSealScale !== 'number' || !(edits.postSealScale > 0)) throw new Error('Invalid speaker edit: postSealScale');
     speaker.postSealScale = edits.postSealScale;
   }
+  if (edits.storyPhotoTop != null) {
+    // Story reveal only: shows the photo from its top edge instead of centring it.
+    if (typeof edits.storyPhotoTop !== 'boolean') throw new Error('Invalid speaker edit: storyPhotoTop');
+    speaker.storyPhotoTop = edits.storyPhotoTop;
+  }
   if (edits.highlights != null) {
     if (!Array.isArray(edits.highlights)) throw new Error('Invalid speaker edit: highlights');
     speaker.highlights = edits.highlights;
