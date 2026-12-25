@@ -1,0 +1,12 @@
+{
+  "video": { "fps": 30, "durationInFrames": 210 },
+  "bpm": 120,
+  "beats": {
+    "ridge": 30,
+    "summit": 90,
+    "strokes": { "left": 86, "middle": 100, "right": 107, "fold": 124, "lines": 107 },
+    "notes": [90, 105, 120, 128],
+    "lock": 135,
+    "title": 133
+  }
+}

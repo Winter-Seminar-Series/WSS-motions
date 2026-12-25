@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition, Folder, getInputProps } from "remotion";
+import { Composition, Folder, getInputProps, Still } from "remotion";
 import type { NewSpeakerData, RoundtableData } from "./templates/types";
 import { Roundtable, RoundtableProps, roundtableDefaults, roundtableTimeline } from "./templates/Roundtable";
 import { loadFonts } from "./fonts";
@@ -9,6 +9,10 @@ import { POSTER_FORMAT, PosterReveal, posterRevealDefaults, posterRevealTimeline
 import { Poster, posterDefaults, posterTimeline } from "./templates/Poster";
 import { Speaker, SpeakerProps, speakerDefaults, speakerTimeline } from "./templates/Speaker";
 import { Speakers, speakersDefaults, speakersTimeline } from "./templates/Speakers";
+import { MODERN_VERSIONS, ModernIntro, modernMusic } from "./templates/ModernIntro";
+import { YouTubeIntro, youTubeIntroDefaults } from "./templates/YouTubeIntro";
+import { CONTACT_SHEET_FORMAT, ContactSheet } from "./youtube-intro/ContactSheet";
+import { YOUTUBE_FORMAT, video as youTubeVideo } from "./youtube-intro/camera";
 
 loadFonts();
 
@@ -168,6 +172,15 @@ export const RemotionRoot: React.FC = () => (
           {...FORMATS[f]}
         />
       ))}
+    </Folder>
+    {/* The opening of every seminar recording on YouTube. Needs no API content. */}
+    <Folder name="YouTube">
+      <Composition id="WSS11-YouTube-Intro" component={YouTubeIntro} defaultProps={youTubeIntroDefaults} {...youTubeVideo} {...YOUTUBE_FORMAT} />
+      <Composition id="WSS11-YouTube-Intro-Bright" component={YouTubeIntro} defaultProps={{ ...youTubeIntroDefaults, look: "bright" as const }} {...youTubeVideo} {...YOUTUBE_FORMAT} />
+      {MODERN_VERSIONS.map((version) => (
+        <Composition key={version} id={`WSS11-YouTube-Intro-${version}`} component={ModernIntro} defaultProps={{ version, music: modernMusic(version) }} {...youTubeVideo} {...YOUTUBE_FORMAT} />
+      ))}
+      <Still id="WSS11-YouTube-Intro-ContactSheet" component={ContactSheet} defaultProps={{ shots: [] }} {...CONTACT_SHEET_FORMAT} />
     </Folder>
   </>
 );

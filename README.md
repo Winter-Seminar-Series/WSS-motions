@@ -11,6 +11,7 @@ Each template has Story (1080×1920) and Post (1080×1350) compositions at 30 fp
 | Discount | Special-discount promo with the registration code | `Discount-Story`, `Discount-Post` |
 | PosterReveal | The event poster building itself up, ending on the poster (1080×1528): the discount poster (code typed in) and the Telegram channel poster (theme written on). Layers from `npm run poster:layers` and `npm run poster:layers:channel` | `PosterReveal`, `PosterReveal-Channel` |
 | PosterReveal story | The channel poster as a registration story (1080×1920, ~29s): it opens on the poster's landscape, introduces WSS and its parts (seminars, Poster Session prize, Lab Lounge, dates) in the poster's own style, then builds the poster; content in `data/templates/poster-story.json`. To have someone else write the words: `npm run story:form` makes `out/poster-story-text.json` (just the words) to send them, `npm run story:import -- <filled.json>` reads it back | `PosterReveal-Channel-Story` |
+| YouTube intro | "First light", the 7-second opening of every WSS11 seminar recording (1920×1080): dawn climbs the ridge, the rays behind the summit become the W. Needs no API content | `WSS11-YouTube-Intro` (burgundy dawn, cream W), `WSS11-YouTube-Intro-Bright` (the key art's own daylight, maroon W) |
 
 ## Setup
 
@@ -108,6 +109,7 @@ src/Root.tsx                every template × format
 src/timeline.ts             scene timing (both music scripts mirror it)
 src/templates/              Speakers, Speaker, Roundtable, Poster, Discount, PosterReveal
 src/components/             shared scenery, typography, glass panels, portraits
+src/youtube-intro/          the YouTube intro (its own README)
 public/brand/               artwork extracted from references/this_year_background_theme.svg
 references/                 picture and design references (only the key art and palette are tracked)
 public/clips/               poster-session footage
@@ -127,6 +129,18 @@ scripts, so changing one score never touches the other. Both (numpy/scipy) build
 bells, with risers into reveals, impacts on key cuts, whooshes on the others, a bell as each card lands, sidechain
 pumping, a convolution reverb, and mastering to −15 LUFS with a −1 dBFS ceiling. It is all original synthesis: no
 samples, so nothing to license.
+
+## YouTube intro
+
+```bash
+npm run studio:youtube-intro   # preview without the API: open WSS11-YouTube-Intro
+npm run music:youtube-intro    # synthesize public/music/youtube-intro.wav
+npm run render:youtube-intro   # out/WSS11-YouTube-Intro.mp4, -Silent.mp4, -Final.png, -ContactSheet.png
+npm run render:youtube-intro-bright   # the same four files for the bright version, WSS11-YouTube-Intro-Bright*
+npm run render:youtube-intro-modern   # Contour, Slices and Flight, four files each, in out/WSS11-YouTube-Intro-Modern/
+```
+
+Five versions, their timing, music and files are described in [src/youtube-intro/README.md](src/youtube-intro/README.md).
 
 ## Editing the featured speakers
 
